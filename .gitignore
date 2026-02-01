@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Claude Code local files
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/temp/
+.claude/memory/memory.db
+.claude/memory/session-state.json
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

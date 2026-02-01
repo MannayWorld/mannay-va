@@ -1,0 +1,124 @@
+import type { Preset, ScaffoldOptions, GeneratedFile } from '../presets/types.js';
+
+export function generateClaudeMd(preset: Preset, options: ScaffoldOptions): GeneratedFile {
+  const lines: string[] = [];
+
+  // Project heading
+  lines.push(`# Project: ${options.projectName}`);
+  lines.push('');
+  lines.push('> TODO: Add a brief project description here.');
+  lines.push('');
+
+  // Stack
+  lines.push('## Stack');
+  lines.push(`${preset.displayName}, ${preset.language}, ${preset.packageManager}, ${preset.testFramework}`);
+  lines.push('');
+
+  // Commands
+  lines.push('## Commands');
+  lines.push(`- \`${preset.commands.dev}\` — Dev server`);
+  lines.push(`- \`${preset.commands.test}\` — Run tests (prefer single file for speed)`);
+  lines.push(`- \`${preset.commands.lint}\` — Lint with auto-fix`);
+  if (preset.commands.typecheck) {
+    lines.push(`- \`${preset.commands.typecheck}\` — Type checks`);
+  }
+  lines.push(`- \`${preset.commands.build}\` — Production build`);
+  lines.push('');
+
+  // Coding Standards
+  lines.push('## Coding Standards');
+  for (const standard of preset.codingStandards) {
+    lines.push(`- ${standard}`);
+  }
+  lines.push('');
+
+  // Architecture
+  lines.push('## Architecture');
+  for (const item of preset.architecture) {
+    lines.push(`- \`${item}\``);
+  }
+  lines.push('@docs/architecture.md for detailed diagrams');
+  lines.push('');
+
+  // Anti-Patterns - note IMPORTANT annotation per PRD
+  lines.push('## Anti-Patterns (IMPORTANT — ABSOLUTE RULES)');
+  for (const pattern of preset.antiPatterns) {
+    lines.push(`- ${pattern}`);
+  }
+  lines.push('');
+
+  // Memory Protocol
+  lines.push('## Memory Protocol');
+  lines.push('- After each feature chunk → append summary to `.claude/memory/summaries.md`');
+  lines.push('- Update `.claude/memory/tasks.json` with passes: true/false');
+  lines.push('- End each phase with "summarize for next phase"');
+  lines.push('- Sub-agents write reports to `.claude/temp/`');
+  lines.push('- For complex flows → generate/update Mermaid in `.claude/memory/diagrams/[name]-flow.md`');
+  lines.push('');
+
+  // Documentation Protocol - note IMPORTANT annotation
+  lines.push('## Documentation Protocol (IMPORTANT)');
+  lines.push('- ALWAYS update relevant README sections when adding new features');
+  lines.push('- ALWAYS update API docs when changing endpoints');
+  lines.push('- ALWAYS update Mermaid diagrams when changing flows they document');
+  lines.push('- ALWAYS update CHANGELOG.md with user-facing changes');
+  lines.push('- After modifying a module, check if its docs are still accurate');
+  lines.push('- New components need: JSDoc comments, usage example');
+  lines.push('');
+
+  // Architecture Diagrams - use @ not @import per PRD
+  lines.push('## Architecture Diagrams');
+  lines.push('Preloaded Mermaid diagrams (see .claude/memory/diagrams/):');
+  lines.push('@.claude/memory/diagrams/auth-flow.md');
+  lines.push('@.claude/memory/diagrams/navigation-flow.md');
+  lines.push('@.claude/memory/diagrams/data-fetching-flow.md');
+  lines.push('');
+
+  // Domain Knowledge - NEW per PRD
+  lines.push('## Domain Knowledge');
+  lines.push('- **Personas**: TODO: Define user personas (e.g., Admins manage X, Users browse/do Y)');
+  lines.push('- **Concepts**: TODO: Define domain concepts (e.g., Orders state machine: pending → paid → shipped)');
+  lines.push('- **Business Rules**: TODO: Define business rules (e.g., Free shipping > $50, max 10 items)');
+  lines.push('');
+
+  // Agent-Friendly Code Guidelines
+  lines.push('## Agent-Friendly Code Guidelines');
+  lines.push('- Functions < 100 lines (decompose if longer)');
+  lines.push('- Descriptive names (getUserById, not getUser or gUBI)');
+  lines.push('- Comments explain WHY decisions were made, not WHAT code does');
+  lines.push('- Max 3 levels of nesting (extract to helper functions)');
+  lines.push('- No magic numbers — use named constants');
+  lines.push('');
+
+  // Docs Index / AGENTS.md - NEW per PRD
+  lines.push('## [Docs Index] (AGENTS.md Embedded)');
+  lines.push('IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning.');
+  if (preset.docIndex) {
+    lines.push(preset.docIndex);
+  } else {
+    lines.push('');
+    lines.push('> TODO: Add compressed doc index for your framework here.');
+    lines.push('> For Next.js: run `npx @next/codemod@canary agents-md` to generate.');
+    lines.push('> For other frameworks: compress key API docs to ~8KB index.');
+  }
+  lines.push('');
+
+  // Auto-Update Rules for post-commit agent
+  lines.push('## Auto-Update Rules (for post-commit agent)');
+  lines.push('');
+  lines.push('### Trigger → Action mapping:');
+  lines.push('- `src/auth/**` changed → Update `.claude/memory/diagrams/auth-flow.md`');
+  lines.push('- `src/routes/**` or `src/pages/**` changed → Update `navigation-flow.md`');
+  lines.push('- `src/api/**` or `src/services/**` changed → Update `data-fetching-flow.md`');
+  lines.push('- `src/components/**` changed → Check component README, Storybook');
+  lines.push('- Any `*.ts` in `src/` → Update `.claude/memory/summaries.md`');
+  lines.push('- New exports in `index.ts` → Update API docs');
+  lines.push('- `package.json` dependencies changed → Update setup docs');
+  lines.push('- Schema/migration files changed → Update data model docs');
+  lines.push('');
+
+  return {
+    path: 'CLAUDE.md',
+    content: lines.join('\n'),
+  };
+}

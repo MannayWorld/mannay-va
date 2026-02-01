@@ -1,7 +1,35 @@
 import type { GeneratedFile } from '../presets/types.js';
 
-export function generateSkills(): GeneratedFile[] {
-  return [
+// Mapping: which skills apply to which presets
+// nextjs gets all 9 (this is the lgui30 full-stack setup)
+// react gets frontend-relevant subset
+// react-native gets minimal JS subset
+// python, rust, csharp get none for now (framework-specific skills TBD)
+const PRESET_SKILLS: Record<string, string[]> = {
+  nextjs: [
+    'bff-patterns', 'drizzle-repository', 'msw-mocking', 'nestjs-architecture',
+    'nextjs-patterns', 'tanstack-query', 'testcontainers', 'vitest-testing', 'zustand-state',
+  ],
+  react: [
+    'bff-patterns', 'msw-mocking', 'tanstack-query', 'vitest-testing', 'zustand-state',
+  ],
+  'react-native': [
+    'msw-mocking', 'vitest-testing', 'zustand-state',
+  ],
+  python: [],
+  rust: [],
+  csharp: [],
+  base: [],
+};
+
+function getSkillName(path: string): string {
+  return path.replace('.claude/skills/', '').replace('.md', '');
+}
+
+export function generateSkills(presetName: string = 'nextjs'): GeneratedFile[] {
+  const allowedSkills = PRESET_SKILLS[presetName] ?? PRESET_SKILLS['base'] ?? [];
+
+  const allSkills: GeneratedFile[] = [
     {
       path: '.claude/skills/bff-patterns.md',
       content: `# Skill: Backend-for-Frontend (BFF) Patterns
@@ -2305,4 +2333,10 @@ describe('useTaskUIStore', () => {
 `,
     },
   ];
+
+  if (allowedSkills.length === 0) {
+    return [];
+  }
+
+  return allSkills.filter((skill) => allowedSkills.includes(getSkillName(skill.path)));
 }

@@ -48,7 +48,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
 
   // Always generate: agents, phase-context, local-md, temp directories
   files.push(...generateAgents());
-  files.push(...generateSkills());
+  files.push(...generateSkills(options.preset));
   files.push(generatePhaseContext());
   files.push(generateLocalMd());
   files.push({ path: '.claude/temp/.gitkeep', content: '# Sub-agent reports directory\n' });

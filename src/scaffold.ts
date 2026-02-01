@@ -13,7 +13,8 @@ import {
   generateAgents,
   generatePhaseContext,
   generateLocalMd,
-  generateSkills,
+  generateDocs,
+  resolveSelectedDocs,
 } from './generators/index.js';
 import type { ScaffoldOptions, ScaffoldResult, GeneratedFile } from './presets/types.js';
 
@@ -22,8 +23,11 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const files: GeneratedFile[] = [];
   const warnings: string[] = [];
 
+  // Resolve which docs to include based on sub-choices
+  const selectedDocs = resolveSelectedDocs(options);
+
   // Always generate: CLAUDE.md, rules, memory, commands
-  files.push(generateClaudeMd(preset, options));
+  files.push(generateClaudeMd(preset, options, selectedDocs));
   files.push(...generateRules(preset));
   files.push(...generateMemory());
   files.push(...generateCommands(preset));
@@ -46,9 +50,9 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     }
   }
 
-  // Always generate: agents, phase-context, local-md, temp directories
-  files.push(...generateAgents());
-  files.push(...generateSkills(options.preset));
+  // Always generate: agents, docs, phase-context, local-md, temp directories
+  files.push(...generateAgents(selectedDocs));
+  files.push(...generateDocs(selectedDocs));
   files.push(generatePhaseContext());
   files.push(generateLocalMd());
   files.push({ path: '.claude/temp/.gitkeep', content: '# Sub-agent reports directory\n' });

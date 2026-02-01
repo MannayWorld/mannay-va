@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { ScaffoldOptions } from '../src/presets/types.js';
 
-const PRESETS = ['nextjs', 'react', 'react-native', 'python', 'rust', 'csharp'] as const;
+const PRESETS = ['nextjs', 'react'] as const;
 
 function makeOptions(overrides?: Partial<ScaffoldOptions>): ScaffoldOptions {
   return {
@@ -18,6 +18,9 @@ function makeOptions(overrides?: Partial<ScaffoldOptions>): ScaffoldOptions {
     includeScripts: false,
     dryRun: false,
     force: false,
+    stateManagement: 'zustand',
+    backend: 'none',
+    orm: 'none',
     ...overrides,
   };
 }
@@ -52,6 +55,14 @@ describe('Integration: full scaffold for each framework', () => {
       // Must include command files
       const commandFiles = result.files.filter((f) => f.path.startsWith('.claude/commands'));
       expect(commandFiles.length).toBeGreaterThan(0);
+
+      // Must include docs in .claude-docs/
+      const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+      expect(docFiles.length).toBeGreaterThan(0);
+
+      // Must NOT include old .claude/skills/
+      const skillFiles = result.files.filter((f) => f.path.startsWith('.claude/skills/'));
+      expect(skillFiles.length).toBe(0);
     });
   }
 });
@@ -89,9 +100,13 @@ describe('Integration: write to temp directory', () => {
       const claudeMdContent = readFileSync(claudeMdPath, 'utf-8');
       expect(claudeMdContent.length).toBeGreaterThan(0);
       expect(claudeMdContent).toContain('# Project:');
+      expect(claudeMdContent).toContain('|root: ./.claude-docs');
 
       // .claude/ directory structure exists
       expect(existsSync(join(targetDir, '.claude'))).toBe(true);
+
+      // .claude-docs/ has files
+      expect(existsSync(join(targetDir, '.claude-docs'))).toBe(true);
 
       // .claude/memory/ has files
       const memoryDir = join(targetDir, '.claude', 'memory');
@@ -134,7 +149,6 @@ describe('Integration: write to temp directory', () => {
       const fullPath = join(targetDir, file.path);
       expect(existsSync(fullPath)).toBe(true);
       const stats = statSync(fullPath);
-      // Check that executable bit is set (owner execute)
       // eslint-disable-next-line no-bitwise
       expect(stats.mode & 0o100).toBeTruthy();
     }
@@ -167,11 +181,8 @@ describe('Integration: dry run mode', () => {
     const result = scaffold(options);
     await writeScaffoldResult(result, targetDir, true);
 
-    // No CLAUDE.md should be written
     expect(existsSync(join(targetDir, 'CLAUDE.md'))).toBe(false);
-    // No .claude directory should be created
     expect(existsSync(join(targetDir, '.claude'))).toBe(false);
-    // No .gitignore should be written
     expect(existsSync(join(targetDir, '.gitignore'))).toBe(false);
   });
 });
@@ -204,6 +215,9 @@ describe('Integration: full options enabled', () => {
       includeScripts: true,
       includeCompound: true,
       includeLaunchd: true,
+      stateManagement: 'zustand',
+      backend: 'nestjs',
+      orm: 'drizzle',
     });
     const result = scaffold(options);
     await writeScaffoldResult(result, targetDir, false);
@@ -241,6 +255,10 @@ describe('Integration: full options enabled', () => {
     const commandFiles = result.files.filter((f) => f.path.startsWith('.claude/commands'));
     expect(commandFiles.length).toBeGreaterThan(0);
 
+    // Docs in .claude-docs/
+    const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+    expect(docFiles.length).toBeGreaterThan(0);
+
     // Total file count should be larger than minimal
     expect(result.files.length).toBeGreaterThan(8);
   });
@@ -274,6 +292,9 @@ describe('Integration: minimal options', () => {
       includeScripts: false,
       includeCompound: false,
       includeLaunchd: false,
+      stateManagement: 'none',
+      backend: 'none',
+      orm: 'none',
     });
     const result = scaffold(options);
     await writeScaffoldResult(result, targetDir, false);
@@ -301,8 +322,30 @@ describe('Integration: minimal options', () => {
     const commandFiles = result.files.filter((f) => f.path.startsWith('.claude/commands'));
     expect(commandFiles.length).toBeGreaterThan(0);
 
-    // No warnings (no launchd on non-macOS to worry about)
-    // Just check warnings is an array
     expect(Array.isArray(result.warnings)).toBe(true);
+  });
+});
+
+describe('Integration: sub-choice variations', () => {
+  it('nextjs with full stack generates all docs', () => {
+    const result = scaffold(makeOptions({
+      preset: 'nextjs',
+      stateManagement: 'zustand',
+      backend: 'nestjs',
+      orm: 'drizzle',
+    }));
+    const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+    expect(docFiles).toHaveLength(8); // nextjs-patterns + zustand + nestjs + testcontainers + drizzle + msw + vitest + tanstack
+  });
+
+  it('react with no sub-choices generates minimal docs', () => {
+    const result = scaffold(makeOptions({
+      preset: 'react',
+      stateManagement: 'none',
+      backend: 'none',
+      orm: 'none',
+    }));
+    const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+    expect(docFiles).toHaveLength(4); // bff-patterns + msw + vitest + tanstack
   });
 });

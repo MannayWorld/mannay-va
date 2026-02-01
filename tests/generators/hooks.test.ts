@@ -43,33 +43,13 @@ describe('generateHooks', () => {
     expect(postToolCmd).toContain('prettier');
   });
 
-  it('should use Python-specific commands for python preset', () => {
-    const result = generateHooks(mockPreset({ language: 'python' }));
+  it('should use JavaScript-specific commands for javascript preset', () => {
+    const result = generateHooks(mockPreset({ language: 'javascript' }));
     const parsed = JSON.parse(result.content);
     const preToolCmd = parsed.hooks.PreToolUse[0].hooks[0].command;
-    expect(preToolCmd).toContain('__pycache__');
-    expect(preToolCmd).toContain('.venv');
+    expect(preToolCmd).toContain('node_modules');
     const postToolCmd = parsed.hooks.PostToolUse[0].hooks[0].command;
-    expect(postToolCmd).toContain('black');
-  });
-
-  it('should use Rust-specific commands for rust preset', () => {
-    const result = generateHooks(mockPreset({ language: 'rust' }));
-    const parsed = JSON.parse(result.content);
-    const preToolCmd = parsed.hooks.PreToolUse[0].hooks[0].command;
-    expect(preToolCmd).toContain('target');
-    const postToolCmd = parsed.hooks.PostToolUse[0].hooks[0].command;
-    expect(postToolCmd).toContain('rustfmt');
-  });
-
-  it('should use C#-specific commands for csharp preset', () => {
-    const result = generateHooks(mockPreset({ language: 'csharp' }));
-    const parsed = JSON.parse(result.content);
-    const preToolCmd = parsed.hooks.PreToolUse[0].hooks[0].command;
-    expect(preToolCmd).toContain('bin/');
-    expect(preToolCmd).toContain('obj/');
-    const postToolCmd = parsed.hooks.PostToolUse[0].hooks[0].command;
-    expect(postToolCmd).toContain('dotnet format');
+    expect(postToolCmd).toContain('prettier');
   });
 
   it('should have Stop hook with session log command', () => {

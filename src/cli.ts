@@ -19,6 +19,9 @@ export interface ParsedCliOptions {
   dryRun: boolean;
   force: boolean;
   detect: boolean;
+  state?: string;
+  backend?: string;
+  orm?: string;
 }
 
 export function parseCliArgs(argv: string[]): ParsedCliOptions {
@@ -37,6 +40,9 @@ export function parseCliArgs(argv: string[]): ParsedCliOptions {
     .option('--dry-run', 'Preview without writing files', false)
     .option('--force', 'Overwrite existing files', false)
     .option('--detect', 'Auto-detect framework from target directory', false)
+    .option('--state <choice>', 'State management (zustand|none)', 'zustand')
+    .option('--backend <choice>', 'Backend framework (nestjs|express|none)', 'none')
+    .option('--orm <choice>', 'ORM choice (drizzle|prisma|none)', 'none')
     .exitOverride();
 
   program.parse(argv, { from: 'user' });
@@ -53,6 +59,9 @@ export function parseCliArgs(argv: string[]): ParsedCliOptions {
     dryRun: opts.dryRun ?? false,
     force: opts.force ?? false,
     detect: opts.detect ?? false,
+    state: opts.state,
+    backend: opts.backend,
+    orm: opts.orm,
   };
 }
 
@@ -72,6 +81,9 @@ async function promptForOptions(parsed: ParsedCliOptions): Promise<ScaffoldOptio
       includeLaunchd: parsed.launchd,
       dryRun: parsed.dryRun,
       force: parsed.force,
+      stateManagement: (parsed.state as ScaffoldOptions['stateManagement']) ?? 'zustand',
+      backend: (parsed.backend as ScaffoldOptions['backend']) ?? 'none',
+      orm: (parsed.orm as ScaffoldOptions['orm']) ?? 'none',
     };
   }
 
@@ -113,6 +125,43 @@ async function promptForOptions(parsed: ParsedCliOptions): Promise<ScaffoldOptio
     ]);
     selectedPreset = presetAnswer.preset;
   }
+
+  // Sub-choice prompts
+  const subChoices = await inquirer.prompt<{
+    stateManagement: string;
+    backend: string;
+    orm: string;
+  }>([
+    {
+      type: 'list',
+      name: 'stateManagement',
+      message: 'State management:',
+      choices: [
+        { name: 'Zustand', value: 'zustand' },
+        { name: 'None', value: 'none' },
+      ],
+    },
+    {
+      type: 'list',
+      name: 'backend',
+      message: 'Backend framework:',
+      choices: [
+        { name: 'NestJS', value: 'nestjs' },
+        { name: 'Express', value: 'express' },
+        { name: 'None', value: 'none' },
+      ],
+    },
+    {
+      type: 'list',
+      name: 'orm',
+      message: 'ORM:',
+      choices: [
+        { name: 'Drizzle', value: 'drizzle' },
+        { name: 'Prisma', value: 'prisma' },
+        { name: 'None', value: 'none' },
+      ],
+    },
+  ]);
 
   const featureAnswers = await inquirer.prompt<{ includeHooks: boolean; includeCompound: boolean }>([
     { type: 'confirm', name: 'includeHooks', message: 'Include hooks?', default: true },
@@ -162,6 +211,9 @@ async function promptForOptions(parsed: ParsedCliOptions): Promise<ScaffoldOptio
     includeLaunchd: answers.includeLaunchd ?? false,
     dryRun: parsed.dryRun,
     force: parsed.force,
+    stateManagement: subChoices.stateManagement as ScaffoldOptions['stateManagement'],
+    backend: subChoices.backend as ScaffoldOptions['backend'],
+    orm: subChoices.orm as ScaffoldOptions['orm'],
   };
 }
 
@@ -197,6 +249,9 @@ export async function run(argv: string[]): Promise<void> {
       includeLaunchd: parsed.launchd,
       dryRun: parsed.dryRun,
       force: parsed.force,
+      stateManagement: (parsed.state as ScaffoldOptions['stateManagement']) ?? 'zustand',
+      backend: (parsed.backend as ScaffoldOptions['backend']) ?? 'none',
+      orm: (parsed.orm as ScaffoldOptions['orm']) ?? 'none',
     };
   } else {
     // Interactive mode

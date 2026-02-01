@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { generateAgents } from '../../src/generators/agents.js';
 
+const ALL_DOCS = [
+  'bff-patterns', 'drizzle-repository', 'msw-mocking', 'nestjs-architecture',
+  'nextjs-patterns', 'tanstack-query', 'testcontainers', 'vitest-testing', 'zustand-state',
+];
+
 describe('generateAgents', () => {
-  const files = generateAgents();
+  const files = generateAgents(ALL_DOCS);
 
   it('should return 7 agent files', () => {
     expect(files).toHaveLength(7);
@@ -40,9 +45,8 @@ describe('generateAgents', () => {
       expect(phase1.content).toContain('You are the **Presentational UI Agent**');
     });
 
-    it('should reference nextjs-patterns and vitest-testing skills', () => {
-      expect(phase1.content).toContain('.claude/skills/nextjs-patterns.md');
-      expect(phase1.content).toContain('.claude/skills/vitest-testing.md');
+    it('should reference docs in .claude-docs/', () => {
+      expect(phase1.content).toContain('.claude-docs/');
     });
 
     it('should include Quality Rules section with no-import rules', () => {
@@ -73,10 +77,8 @@ describe('generateAgents', () => {
       expect(phase2.content).toContain('You are the **API Client & Mocks Agent**');
     });
 
-    it('should reference TanStack Query and MSW skills', () => {
-      expect(phase2.content).toContain('.claude/skills/tanstack-query.md');
-      expect(phase2.content).toContain('.claude/skills/msw-mocking.md');
-      expect(phase2.content).toContain('.claude/skills/bff-patterns.md');
+    it('should reference docs in .claude-docs/', () => {
+      expect(phase2.content).toContain('.claude-docs/');
     });
 
     it('should include MSW handler examples', () => {
@@ -100,8 +102,8 @@ describe('generateAgents', () => {
       expect(phase3.content).toContain('You are the **Smart Components Agent**');
     });
 
-    it('should reference Zustand for state management', () => {
-      expect(phase3.content).toContain('.claude/skills/zustand-state.md');
+    it('should reference docs containing Zustand', () => {
+      expect(phase3.content).toContain('.claude-docs/');
       expect(phase3.content).toContain('Zustand stores');
     });
 
@@ -133,7 +135,7 @@ describe('generateAgents', () => {
     });
 
     it('should reference Drizzle ORM', () => {
-      expect(phase4.content).toContain('.claude/skills/drizzle-repository.md');
+      expect(phase4.content).toContain('.claude-docs/');
       expect(phase4.content).toContain('drizzle-orm');
     });
 
@@ -249,6 +251,26 @@ describe('generateAgents', () => {
       expect(phase7.content).toContain('### Integration Verification Checklist');
       expect(phase7.content).toContain('Request shape matches backend DTO');
       expect(phase7.content).toContain('Data persists after page refresh');
+    });
+  });
+
+  describe('dynamic docs', () => {
+    it('should include all selected docs in each agent', () => {
+      const minimalDocs = ['msw-mocking', 'vitest-testing'];
+      const minimalFiles = generateAgents(minimalDocs);
+      for (const file of minimalFiles) {
+        expect(file.content).toContain('.claude-docs/msw-mocking.md');
+        expect(file.content).toContain('.claude-docs/vitest-testing.md');
+      }
+    });
+
+    it('should not include unselected docs', () => {
+      const minimalDocs = ['msw-mocking', 'vitest-testing'];
+      const minimalFiles = generateAgents(minimalDocs);
+      for (const file of minimalFiles) {
+        expect(file.content).not.toContain('.claude-docs/nextjs-patterns.md');
+        expect(file.content).not.toContain('.claude-docs/nestjs-architecture.md');
+      }
     });
   });
 });

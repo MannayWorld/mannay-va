@@ -7,15 +7,11 @@ describe('Preset Registry', () => {
       const presets = getAvailablePresets();
       expect(presets).toContain('nextjs');
       expect(presets).toContain('react');
-      expect(presets).toContain('react-native');
-      expect(presets).toContain('python');
-      expect(presets).toContain('rust');
-      expect(presets).toContain('csharp');
       expect(presets).not.toContain('base');
     });
 
-    it('returns exactly 6 presets', () => {
-      expect(getAvailablePresets()).toHaveLength(6);
+    it('returns exactly 2 presets', () => {
+      expect(getAvailablePresets()).toHaveLength(2);
     });
   });
 
@@ -23,10 +19,6 @@ describe('Preset Registry', () => {
     it('returns the correct preset for each name', () => {
       expect(getPreset('nextjs').name).toBe('nextjs');
       expect(getPreset('react').name).toBe('react');
-      expect(getPreset('react-native').name).toBe('react-native');
-      expect(getPreset('python').name).toBe('python');
-      expect(getPreset('rust').name).toBe('rust');
-      expect(getPreset('csharp').name).toBe('csharp');
     });
 
     it('returns the base preset', () => {

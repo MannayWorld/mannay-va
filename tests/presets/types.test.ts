@@ -50,8 +50,14 @@ describe('Preset types', () => {
       includeScripts: true,
       dryRun: false,
       force: false,
+      stateManagement: 'zustand',
+      backend: 'nestjs',
+      orm: 'drizzle',
     };
     expect(options.preset).toBe('nextjs');
     expect(options.includeCompound).toBe(true);
+    expect(options.stateManagement).toBe('zustand');
+    expect(options.backend).toBe('nestjs');
+    expect(options.orm).toBe('drizzle');
   });
 });

@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { scaffold } from '../src/scaffold.js';
-import type { ScaffoldOptions, ScaffoldResult } from '../src/presets/types.js';
+import type { ScaffoldOptions } from '../src/presets/types.js';
 
 function defaultOptions(overrides?: Partial<ScaffoldOptions>): ScaffoldOptions {
   return {
@@ -13,6 +13,9 @@ function defaultOptions(overrides?: Partial<ScaffoldOptions>): ScaffoldOptions {
     includeScripts: false,
     dryRun: false,
     force: false,
+    stateManagement: 'zustand',
+    backend: 'nestjs',
+    orm: 'drizzle',
     ...overrides,
   };
 }
@@ -62,7 +65,6 @@ describe('scaffold', () => {
   it('should skip hooks when includeHooks is false', () => {
     const result = scaffold(defaultOptions({ includeHooks: false }));
     const hooksResult = scaffold(defaultOptions({ includeHooks: true }));
-    // The settings file should be present in hooks-enabled but not in hooks-disabled
     const withHooks = hooksResult.files.filter((f) => f.path.includes('.claude/settings'));
     const withoutHooks = result.files.filter((f) => f.path.includes('.claude/settings'));
     expect(withHooks.length).toBeGreaterThan(withoutHooks.length);
@@ -166,12 +168,61 @@ describe('scaffold', () => {
 
   it('should extract directories from file paths', () => {
     const result = scaffold(defaultOptions());
-    // All files in subdirectories should have their parent dirs listed
     for (const file of result.files) {
       const dir = file.path.split('/').slice(0, -1).join('/');
       if (dir) {
         expect(result.directories).toContain(dir);
       }
     }
+  });
+
+  it('should generate docs in .claude-docs/ instead of .claude/skills/', () => {
+    const result = scaffold(defaultOptions());
+    const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+    expect(docFiles.length).toBeGreaterThan(0);
+    const skillFiles = result.files.filter((f) => f.path.startsWith('.claude/skills/'));
+    expect(skillFiles.length).toBe(0);
+  });
+
+  it('should include docs based on sub-choices', () => {
+    const result = scaffold(defaultOptions({
+      preset: 'nextjs',
+      stateManagement: 'zustand',
+      backend: 'nestjs',
+      orm: 'drizzle',
+    }));
+    const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+    const docNames = docFiles.map((f) => f.path.replace('.claude-docs/', '').replace('.md', ''));
+    expect(docNames).toContain('nextjs-patterns');
+    expect(docNames).toContain('zustand-state');
+    expect(docNames).toContain('nestjs-architecture');
+    expect(docNames).toContain('drizzle-repository');
+    expect(docNames).toContain('msw-mocking');
+    expect(docNames).toContain('vitest-testing');
+    expect(docNames).toContain('tanstack-query');
+  });
+
+  it('should generate minimal docs when all sub-choices are none', () => {
+    const result = scaffold(defaultOptions({
+      preset: 'react',
+      stateManagement: 'none',
+      backend: 'none',
+      orm: 'none',
+    }));
+    const docFiles = result.files.filter((f) => f.path.startsWith('.claude-docs/'));
+    const docNames = docFiles.map((f) => f.path.replace('.claude-docs/', '').replace('.md', ''));
+    expect(docNames).toContain('bff-patterns');
+    expect(docNames).toContain('msw-mocking');
+    expect(docNames).toContain('vitest-testing');
+    expect(docNames).toContain('tanstack-query');
+    expect(docNames).not.toContain('nextjs-patterns');
+    expect(docNames).not.toContain('nestjs-architecture');
+    expect(docNames).not.toContain('drizzle-repository');
+  });
+
+  it('should include docs index in CLAUDE.md', () => {
+    const result = scaffold(defaultOptions());
+    const claudeMd = result.files.find((f) => f.path === 'CLAUDE.md');
+    expect(claudeMd!.content).toContain('|root: ./.claude-docs');
   });
 });

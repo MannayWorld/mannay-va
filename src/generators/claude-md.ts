@@ -1,6 +1,6 @@
 import type { Preset, ScaffoldOptions, GeneratedFile } from '../presets/types.js';
 
-export function generateClaudeMd(preset: Preset, options: ScaffoldOptions): GeneratedFile {
+export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selectedDocs: string[] = []): GeneratedFile {
   const lines: string[] = [];
 
   // Project heading
@@ -90,10 +90,13 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions): Gene
   lines.push('- No magic numbers — use named constants');
   lines.push('');
 
-  // Docs Index / AGENTS.md - NEW per PRD
+  // Docs Index / AGENTS.md - dynamic from selectedDocs
   lines.push('## [Docs Index] (AGENTS.md Embedded)');
   lines.push('IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning.');
-  if (preset.docIndex) {
+  if (selectedDocs.length > 0) {
+    lines.push(`|root: ./.claude-docs`);
+    lines.push(`|${selectedDocs.map((d) => `${d}.md`).join(',')}`);
+  } else if (preset.docIndex) {
     lines.push(preset.docIndex);
   } else {
     lines.push('');

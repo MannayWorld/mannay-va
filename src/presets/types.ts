@@ -1,7 +1,7 @@
 export interface Preset {
   name: string;
   displayName: string;
-  language: 'typescript' | 'javascript' | 'python' | 'rust' | 'csharp';
+  language: 'typescript' | 'javascript';
   packageManager: string;
   commands: {
     dev: string;
@@ -38,6 +38,9 @@ export interface ScaffoldOptions {
   includeScripts: boolean;
   dryRun: boolean;
   force: boolean;
+  stateManagement: 'zustand' | 'none';
+  backend: 'nestjs' | 'express' | 'none';
+  orm: 'drizzle' | 'prisma' | 'none';
 }
 
 export interface GeneratedFile {

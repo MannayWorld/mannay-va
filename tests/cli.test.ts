@@ -92,6 +92,51 @@ describe('parseCliArgs', () => {
     const opts = parseCliArgs([]);
     expect(opts.launchd).toBe(false);
   });
+
+  it('should parse --state flag', () => {
+    const opts = parseCliArgs(['--state', 'zustand']);
+    expect(opts.state).toBe('zustand');
+  });
+
+  it('should parse --state none', () => {
+    const opts = parseCliArgs(['--state', 'none']);
+    expect(opts.state).toBe('none');
+  });
+
+  it('should default state to zustand', () => {
+    const opts = parseCliArgs([]);
+    expect(opts.state).toBe('zustand');
+  });
+
+  it('should parse --backend flag', () => {
+    const opts = parseCliArgs(['--backend', 'nestjs']);
+    expect(opts.backend).toBe('nestjs');
+  });
+
+  it('should parse --backend express', () => {
+    const opts = parseCliArgs(['--backend', 'express']);
+    expect(opts.backend).toBe('express');
+  });
+
+  it('should default backend to none', () => {
+    const opts = parseCliArgs([]);
+    expect(opts.backend).toBe('none');
+  });
+
+  it('should parse --orm flag', () => {
+    const opts = parseCliArgs(['--orm', 'drizzle']);
+    expect(opts.orm).toBe('drizzle');
+  });
+
+  it('should parse --orm prisma', () => {
+    const opts = parseCliArgs(['--orm', 'prisma']);
+    expect(opts.orm).toBe('prisma');
+  });
+
+  it('should default orm to none', () => {
+    const opts = parseCliArgs([]);
+    expect(opts.orm).toBe('none');
+  });
 });
 
 describe('available presets', () => {
@@ -99,14 +144,10 @@ describe('available presets', () => {
     const presets = getAvailablePresets();
     expect(presets).toContain('nextjs');
     expect(presets).toContain('react');
-    expect(presets).toContain('react-native');
-    expect(presets).toContain('python');
-    expect(presets).toContain('rust');
-    expect(presets).toContain('csharp');
   });
 
-  it('should have exactly 6 presets', () => {
+  it('should have exactly 2 presets', () => {
     const presets = getAvailablePresets();
-    expect(presets).toHaveLength(6);
+    expect(presets).toHaveLength(2);
   });
 });

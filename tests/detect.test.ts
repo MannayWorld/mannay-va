@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { detectFramework } from '../src/detect.js';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,45 +46,6 @@ describe('detectFramework', () => {
     expect(await detectFramework(TEST_DIR)).toBe('react');
   });
 
-  it('detects React Native', async () => {
-    setup({
-      'package.json': JSON.stringify({
-        dependencies: { 'react-native': '0.76.0' },
-      }),
-    });
-    expect(await detectFramework(TEST_DIR)).toBe('react-native');
-  });
-
-  it('detects Python from pyproject.toml', async () => {
-    setup({ 'pyproject.toml': '[tool.poetry]\nname = "myapp"' });
-    expect(await detectFramework(TEST_DIR)).toBe('python');
-  });
-
-  it('detects Python from requirements.txt', async () => {
-    setup({ 'requirements.txt': 'flask==3.0.0' });
-    expect(await detectFramework(TEST_DIR)).toBe('python');
-  });
-
-  it('detects Python from setup.py', async () => {
-    setup({ 'setup.py': 'from setuptools import setup' });
-    expect(await detectFramework(TEST_DIR)).toBe('python');
-  });
-
-  it('detects Rust from Cargo.toml', async () => {
-    setup({ 'Cargo.toml': '[package]\nname = "myapp"' });
-    expect(await detectFramework(TEST_DIR)).toBe('rust');
-  });
-
-  it('detects C# from .csproj', async () => {
-    setup({ 'MyApp.csproj': '<Project Sdk="Microsoft.NET.Sdk">' });
-    expect(await detectFramework(TEST_DIR)).toBe('csharp');
-  });
-
-  it('detects C# from .sln', async () => {
-    setup({ 'MyApp.sln': 'Microsoft Visual Studio Solution File' });
-    expect(await detectFramework(TEST_DIR)).toBe('csharp');
-  });
-
   it('returns unknown for empty directory', async () => {
     setup({});
     expect(await detectFramework(TEST_DIR)).toBe('unknown');
@@ -99,12 +60,8 @@ describe('detectFramework', () => {
     expect(await detectFramework(TEST_DIR)).toBe('nextjs');
   });
 
-  it('prioritizes React Native over plain React', async () => {
-    setup({
-      'package.json': JSON.stringify({
-        dependencies: { 'react-native': '0.76.0', react: '19.0.0' },
-      }),
-    });
-    expect(await detectFramework(TEST_DIR)).toBe('react-native');
+  it('returns unknown for non-JS projects', async () => {
+    setup({ 'Cargo.toml': '[package]\nname = "myapp"' });
+    expect(await detectFramework(TEST_DIR)).toBe('unknown');
   });
 });

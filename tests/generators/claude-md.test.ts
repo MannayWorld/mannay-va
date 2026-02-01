@@ -113,16 +113,32 @@ describe('generateClaudeMd', () => {
     expect(result.content).toContain('IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning.');
   });
 
-  it('should show TODO placeholder when no docIndex is provided', () => {
+  it('should show TODO placeholder when no docIndex and no selectedDocs', () => {
     const result = generateClaudeMd(mockPreset(), mockOptions());
     expect(result.content).toContain('TODO: Add compressed doc index');
   });
 
-  it('should include docIndex content when preset has docIndex', () => {
+  it('should include docIndex content when preset has docIndex and no selectedDocs', () => {
     const result = generateClaudeMd(mockPreset({ docIndex: '### Next.js API Routes\n- GET /api/users' }), mockOptions());
     expect(result.content).toContain('### Next.js API Routes');
     expect(result.content).toContain('GET /api/users');
     expect(result.content).not.toContain('TODO: Add compressed doc index');
+  });
+
+  it('should generate dynamic docs index from selectedDocs', () => {
+    const selectedDocs = ['nextjs-patterns', 'zustand-state', 'drizzle-repository'];
+    const result = generateClaudeMd(mockPreset(), mockOptions(), selectedDocs);
+    expect(result.content).toContain('|root: ./.claude-docs');
+    expect(result.content).toContain('|nextjs-patterns.md,zustand-state.md,drizzle-repository.md');
+    expect(result.content).not.toContain('TODO: Add compressed doc index');
+  });
+
+  it('should prefer selectedDocs over docIndex', () => {
+    const selectedDocs = ['msw-mocking'];
+    const result = generateClaudeMd(mockPreset({ docIndex: 'some doc index' }), mockOptions(), selectedDocs);
+    expect(result.content).toContain('|root: ./.claude-docs');
+    expect(result.content).toContain('|msw-mocking.md');
+    expect(result.content).not.toContain('some doc index');
   });
 
   it('should include Auto-Update Rules section', () => {

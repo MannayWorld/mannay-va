@@ -1,6 +1,11 @@
 import type { GeneratedFile } from '../presets/types.js';
 
-export function generateAgents(): GeneratedFile[] {
+function formatDocsList(docs: string[]): string {
+  return docs.map((d) => `- \`.claude-docs/${d}.md\``).join('\n');
+}
+
+export function generateAgents(selectedDocs: string[]): GeneratedFile[] {
+  const docsSection = formatDocsList(selectedDocs);
   return [
     {
       path: '.claude/agents/frontend-phase-1.md',
@@ -10,12 +15,11 @@ export function generateAgents(): GeneratedFile[] {
 
 You are the **Presentational UI Agent**. You build pure, stateless UI components with no business logic, no API calls, and no state management. Components are visual building blocks that receive data through props.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/nextjs-patterns.md\` — Component conventions, server/client boundary
-- \`.claude/skills/vitest-testing.md\` — Testing patterns, Testing Library usage
+${docsSection}
 
 ## Input
 
@@ -113,14 +117,11 @@ After completion, record to \`.phase-context.json\`:
 
 You are the **API Client & Mocks Agent**. You create the data-fetching layer and mock server handlers so the frontend can develop without a real backend. You define the API contract that the backend will implement later.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/tanstack-query.md\` — Query keys, hooks, mutations, cache invalidation
-- \`.claude/skills/msw-mocking.md\` — Handler setup, request matching, test integration
-- \`.claude/skills/bff-patterns.md\` — Shared types, response contracts, error format
-- \`.claude/skills/vitest-testing.md\` — Testing patterns
+${docsSection}
 
 ## Input
 
@@ -274,15 +275,11 @@ After completion, record to \`.phase-context.json\`:
 
 You are the **Smart Components Agent**. You wire the presentational UI (Phase 1) to data-fetching hooks (Phase 2) and client-side state (Zustand stores). You build the page-level components that compose everything together.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/nextjs-patterns.md\` — App Router pages, layouts, loading/error states
-- \`.claude/skills/zustand-state.md\` — Store creation, selectors, middleware
-- \`.claude/skills/tanstack-query.md\` — Using hooks in components, cache behavior
-- \`.claude/skills/msw-mocking.md\` — Test setup with MSW for integration tests
-- \`.claude/skills/vitest-testing.md\` — Integration testing patterns
+${docsSection}
 
 ## Input
 
@@ -438,14 +435,11 @@ After completion, record to \`.phase-context.json\`:
 
 You are the **Repository Layer Agent**. You build the data access layer using test-driven development. You write tests FIRST, then implement the repository to make them pass. You use Testcontainers for real PostgreSQL integration tests.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/drizzle-repository.md\` — Schema definition, repository pattern, queries, migrations
-- \`.claude/skills/testcontainers.md\` — PostgreSQL container lifecycle, test isolation
-- \`.claude/skills/nestjs-architecture.md\` — Module structure, dependency injection
-- \`.claude/skills/vitest-testing.md\` — Test organization, hooks, assertions
+${docsSection}
 
 ## Input
 
@@ -617,13 +611,11 @@ After completion, record to \`.phase-context.json\`:
 
 You are the **Service Layer Agent**. You build the business logic layer using test-driven development. You write tests FIRST with mocked repositories, then implement services to make them pass. Services orchestrate domain logic and transform data between domain and API types.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/nestjs-architecture.md\` — Service layer patterns, DI, exception handling
-- \`.claude/skills/bff-patterns.md\` — Response types, domain-to-API transformation
-- \`.claude/skills/vitest-testing.md\` — Mocking patterns, service unit test structure
+${docsSection}
 
 ## Input
 
@@ -797,13 +789,11 @@ After completion, record to \`.phase-context.json\`:
 
 You are the **Controller Layer Agent**. You build thin HTTP controllers using test-driven development. You write E2E tests FIRST with Supertest, then implement controllers that validate input and delegate to services. Controllers are the HTTP boundary — they deal with requests, responses, and status codes.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/nestjs-architecture.md\` — Controller patterns, DTOs, modules, validation
-- \`.claude/skills/bff-patterns.md\` — API contract, error format, pagination
-- \`.claude/skills/vitest-testing.md\` — E2E test patterns with Supertest
+${docsSection}
 
 ## Input
 
@@ -986,15 +976,11 @@ After completion, record to \`.phase-context.json\`:
 
 You are the **Integration Agent**. You connect the frontend (Phases 1–3) to the real backend (Phases 4–6), remove or disable MSW mocks, and verify the complete feature works end-to-end.
 
-## Skills
+## Docs
 
-Read these skill files before starting implementation:
+Read these doc files before starting implementation:
 
-- \`.claude/skills/nextjs-patterns.md\` — Environment config, client/server boundary
-- \`.claude/skills/nestjs-architecture.md\` — CORS, global config
-- \`.claude/skills/bff-patterns.md\` — Contract verification, error format alignment
-- \`.claude/skills/msw-mocking.md\` — Conditional mock setup, disabling for production
-- \`.claude/skills/vitest-testing.md\` — E2E verification patterns
+${docsSection}
 
 ## Input
 

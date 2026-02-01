@@ -13,21 +13,6 @@ function getLanguageConfig(language: Preset['language']): LanguageConfig {
         protectedPaths: ['.env', '.git/', 'node_modules/'],
         formatter: 'npx prettier --write "$f" 2>/dev/null',
       };
-    case 'python':
-      return {
-        protectedPaths: ['.env', '.git/', '__pycache__/', '.venv/'],
-        formatter: 'python3 -m black "$f" 2>/dev/null',
-      };
-    case 'rust':
-      return {
-        protectedPaths: ['.env', '.git/', 'target/'],
-        formatter: 'rustfmt "$f" 2>/dev/null',
-      };
-    case 'csharp':
-      return {
-        protectedPaths: ['.env', '.git/', 'bin/', 'obj/'],
-        formatter: 'dotnet format "$f" 2>/dev/null',
-      };
   }
 }
 

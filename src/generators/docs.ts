@@ -1,37 +1,14 @@
 import type { GeneratedFile } from '../presets/types.js';
 
-// Mapping: which skills apply to which presets
-// nextjs gets all 9 (this is the lgui30 full-stack setup)
-// react gets frontend-relevant subset
-// react-native gets minimal JS subset
-// python, rust, csharp get none for now (framework-specific skills TBD)
-const PRESET_SKILLS: Record<string, string[]> = {
-  nextjs: [
-    'bff-patterns', 'drizzle-repository', 'msw-mocking', 'nestjs-architecture',
-    'nextjs-patterns', 'tanstack-query', 'testcontainers', 'vitest-testing', 'zustand-state',
-  ],
-  react: [
-    'bff-patterns', 'msw-mocking', 'tanstack-query', 'vitest-testing', 'zustand-state',
-  ],
-  'react-native': [
-    'msw-mocking', 'vitest-testing', 'zustand-state',
-  ],
-  python: [],
-  rust: [],
-  csharp: [],
-  base: [],
-};
-
-function getSkillName(path: string): string {
-  return path.replace('.claude/skills/', '').replace('.md', '');
+function getDocName(path: string): string {
+  return path.replace('.claude-docs/', '').replace('.md', '');
 }
 
-export function generateSkills(presetName: string = 'nextjs'): GeneratedFile[] {
-  const allowedSkills = PRESET_SKILLS[presetName] ?? PRESET_SKILLS['base'] ?? [];
+export function generateDocs(selectedDocs: string[]): GeneratedFile[] {
 
-  const allSkills: GeneratedFile[] = [
+  const allDocs: GeneratedFile[] = [
     {
-      path: '.claude/skills/bff-patterns.md',
+      path: '.claude-docs/bff-patterns.md',
       content: `# Skill: Backend-for-Frontend (BFF) Patterns
 
 ## Overview
@@ -282,7 +259,7 @@ apps/web/.../mocks/handlers/    (mock data typed as Task)
 `,
     },
     {
-      path: '.claude/skills/drizzle-repository.md',
+      path: '.claude-docs/drizzle-repository.md',
       content: `# Skill: Drizzle ORM & Repository Pattern
 
 ## Overview
@@ -556,7 +533,7 @@ async countByStatus() {
 `,
     },
     {
-      path: '.claude/skills/msw-mocking.md',
+      path: '.claude-docs/msw-mocking.md',
       content: `# Skill: MSW (Mock Service Worker) Patterns
 
 ## Overview
@@ -810,7 +787,7 @@ http.get('/api/tasks', ({ request }) => {
 `,
     },
     {
-      path: '.claude/skills/nestjs-architecture.md',
+      path: '.claude-docs/nestjs-architecture.md',
       content: `# Skill: NestJS Clean Architecture
 
 ## Overview
@@ -1113,7 +1090,7 @@ app.useGlobalGuards(new AuthGuard());
 `,
     },
     {
-      path: '.claude/skills/nextjs-patterns.md',
+      path: '.claude-docs/nextjs-patterns.md',
       content: `# Skill: Next.js App Router Patterns
 
 ## Overview
@@ -1314,7 +1291,7 @@ import Image from 'next/image';
 `,
     },
     {
-      path: '.claude/skills/tanstack-query.md',
+      path: '.claude-docs/tanstack-query.md',
       content: `# Skill: TanStack Query Patterns
 
 ## Overview
@@ -1551,7 +1528,7 @@ const queryClient = new QueryClient({
 `,
     },
     {
-      path: '.claude/skills/testcontainers.md',
+      path: '.claude-docs/testcontainers.md',
       content: `# Skill: Testcontainers for PostgreSQL
 
 ## Overview
@@ -1817,7 +1794,7 @@ new PostgreSqlContainer('postgres:16-alpine') // Always pulls the same image
 `,
     },
     {
-      path: '.claude/skills/vitest-testing.md',
+      path: '.claude-docs/vitest-testing.md',
       content: `# Skill: Vitest Testing Patterns
 
 ## Overview
@@ -2111,7 +2088,7 @@ describe('TaskService', () => {
 `,
     },
     {
-      path: '.claude/skills/zustand-state.md',
+      path: '.claude-docs/zustand-state.md',
       content: `# Skill: Zustand State Management
 
 ## Overview
@@ -2334,9 +2311,9 @@ describe('useTaskUIStore', () => {
     },
   ];
 
-  if (allowedSkills.length === 0) {
+  if (selectedDocs.length === 0) {
     return [];
   }
 
-  return allSkills.filter((skill) => allowedSkills.includes(getSkillName(skill.path)));
+  return allDocs.filter((doc) => selectedDocs.includes(getDocName(doc.path)));
 }

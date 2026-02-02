@@ -53,7 +53,29 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selec
   lines.push('- Update `.claude/memory/tasks.json` with passes: true/false');
   lines.push('- End each phase with "summarize for next phase"');
   lines.push('- Sub-agents write reports to `.claude/temp/`');
-  lines.push('- For complex flows → generate/update Mermaid in `.claude/memory/diagrams/[name]-flow.md`');
+  lines.push('');
+
+  // Diagram Maintenance Protocol
+  lines.push('## Diagram Maintenance (IMPORTANT)');
+  lines.push('Diagrams in `.claude/memory/diagrams/` are the architectural memory of this project. Maintain them like an engineer maintains documentation.');
+  lines.push('');
+  lines.push('### When to create a diagram');
+  lines.push('- You implement a flow with 3+ steps (auth, data pipeline, request lifecycle, state management, etc.)');
+  lines.push('- You discover an undocumented flow while reading existing code');
+  lines.push('- A feature involves coordination between multiple modules or services');
+  lines.push('');
+  lines.push('### When to update a diagram');
+  lines.push('- You modify code that is documented in an existing diagram');
+  lines.push('- You add a new step, branch, or error path to an existing flow');
+  lines.push('- You refactor or rename modules referenced in a diagram');
+  lines.push('');
+  lines.push('### Format');
+  lines.push('- One Mermaid `flowchart TD` per file in `.claude/memory/diagrams/{name}-flow.md`');
+  lines.push('- Include a `## Key Details` section with bullet points for non-obvious decisions');
+  lines.push('- Name files descriptively: `auth-flow.md`, `order-processing-flow.md`, `websocket-connection-flow.md`');
+  lines.push('');
+  lines.push('### On existing codebases');
+  lines.push('- Run `/init-diagrams` after scaffolding to analyze the codebase and generate initial diagrams');
   lines.push('');
 
   // Documentation Protocol - note IMPORTANT annotation
@@ -66,12 +88,9 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selec
   lines.push('- New components need: JSDoc comments, usage example');
   lines.push('');
 
-  // Architecture Diagrams - use @ not @import per PRD
+  // Architecture Diagrams
   lines.push('## Architecture Diagrams');
-  lines.push('Preloaded Mermaid diagrams (see .claude/memory/diagrams/):');
-  lines.push('@.claude/memory/diagrams/auth-flow.md');
-  lines.push('@.claude/memory/diagrams/navigation-flow.md');
-  lines.push('@.claude/memory/diagrams/data-fetching-flow.md');
+  lines.push('All diagrams live in `.claude/memory/diagrams/`. Read all `*.md` files in that directory before starting work to understand existing flows.');
   lines.push('');
 
   // Domain Knowledge - NEW per PRD
@@ -110,14 +129,12 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selec
   lines.push('## Auto-Update Rules (for post-commit agent)');
   lines.push('');
   lines.push('### Trigger → Action mapping:');
-  lines.push('- `src/auth/**` changed → Update `.claude/memory/diagrams/auth-flow.md`');
-  lines.push('- `src/routes/**` or `src/pages/**` changed → Update `navigation-flow.md`');
-  lines.push('- `src/api/**` or `src/services/**` changed → Update `data-fetching-flow.md`');
+  lines.push('- Any source file changed → Check if the change affects a flow documented in `.claude/memory/diagrams/` and update the relevant diagram');
+  lines.push('- New feature implemented → Create a new diagram if the feature introduces a flow with 3+ steps');
   lines.push('- `src/components/**` changed → Check component README, Storybook');
   lines.push('- Any `*.ts` in `src/` → Update `.claude/memory/summaries.md`');
   lines.push('- New exports in `index.ts` → Update API docs');
   lines.push('- `package.json` dependencies changed → Update setup docs');
-  lines.push('- Schema/migration files changed → Update data model docs');
   lines.push('');
 
   return {

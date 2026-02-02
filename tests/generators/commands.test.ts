@@ -16,13 +16,13 @@ function mockPreset(overrides?: Partial<Preset>): Preset {
 const EXPECTED_COMMAND_FILES = [
   'commit.md',
   'implement.md',
+  'init-diagrams.md',
   'phased-plan.md',
   'pr.md',
   'prd.md',
   'progress.md',
   'retro.md',
   'story.md',
-  'validate.md',
 ];
 
 describe('generateCommands', () => {
@@ -44,60 +44,6 @@ describe('generateCommands', () => {
     for (const expected of EXPECTED_COMMAND_FILES) {
       expect(filenames).toContain(expected);
     }
-  });
-
-  // --- validate.md ---
-  describe('validate.md', () => {
-    it('should contain Quality Gate heading', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('# /validate — Quality Gate');
-    });
-
-    it('should contain $ARGUMENTS placeholder', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('$ARGUMENTS');
-    });
-
-    it('should interpolate preset test command in Phase 7 row', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('`npm test` (full suite)');
-    });
-
-    it('should interpolate preset lint command', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('npm run lint');
-    });
-
-    it('should interpolate preset typecheck command', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('npx tsc --noEmit');
-    });
-
-    it('should contain VALIDATION REPORT box-drawing example', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('VALIDATION REPORT');
-      expect(validate.content).toContain('PHASE 1 VALIDATED');
-    });
-
-    it('should contain Gate Decision section', () => {
-      const result = generateCommands(mockPreset());
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('### Step 5: Gate Decision');
-      expect(validate.content).toContain('ALL PASS');
-      expect(validate.content).toContain('ANY FAIL');
-    });
-
-    it('should fallback typecheck to npm run typecheck when not set', () => {
-      const result = generateCommands(mockPreset({ commands: { dev: 'd', test: 't', lint: 'l', build: 'b' } }));
-      const validate = result.find((f) => f.path.endsWith('validate.md'))!;
-      expect(validate.content).toContain('npm run typecheck');
-    });
   });
 
   // --- commit.md ---

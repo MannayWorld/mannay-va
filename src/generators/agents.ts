@@ -4,6 +4,20 @@ function formatDocsList(docs: string[]): string {
   return docs.map((d) => `- \`.claude-docs/${d}.md\``).join('\n');
 }
 
+const PHASE_CONTEXT_PREAMBLE = `## Phase Context Input
+
+Before starting work, read \`.phase-context.json\` and perform these steps:
+
+1. **Check recovery state:** If \`recovery.failed_step\` is not null, resume from that step instead of starting fresh. Log that you are recovering.
+2. **Set active state:** Update \`status\` to \`"in_progress"\` and \`session_id\` to the current session identifier.
+3. **Update checkpoint:** After each significant step, update \`recovery.last_checkpoint\` with the step name and \`metadata.last_updated\` with the current ISO-8601 timestamp.
+4. **On failure:** If a step fails, set \`status\` to \`"failed"\`, \`recovery.failed_step\` to the step name, and increment \`recovery.retry_count\`.
+5. **On completion:** Set \`status\` to \`"completed"\`, clear \`recovery.failed_step\`, and update \`metadata.last_updated\`.
+6. **Diagrams:** Before starting, read all files in \`.claude/memory/diagrams/\` to understand documented flows. When you implement or modify a flow:
+   - If an existing diagram covers it → **update** the diagram to reflect your changes.
+   - If no diagram exists and the flow has 3+ steps → **create** a new \`.claude/memory/diagrams/{name}-flow.md\` with a Mermaid flowchart and Key Details section.
+`;
+
 export function generateAgents(selectedDocs: string[]): GeneratedFile[] {
   const docsSection = formatDocsList(selectedDocs);
   return [
@@ -20,6 +34,8 @@ You are the **Presentational UI Agent**. You build pure, stateless UI components
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 
@@ -122,6 +138,8 @@ You are the **API Client & Mocks Agent**. You create the data-fetching layer and
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 
@@ -280,6 +298,8 @@ You are the **Smart Components Agent**. You wire the presentational UI (Phase 1)
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 
@@ -440,6 +460,8 @@ You are the **Repository Layer Agent**. You build the data access layer using te
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 
@@ -616,6 +638,8 @@ You are the **Service Layer Agent**. You build the business logic layer using te
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 
@@ -794,6 +818,8 @@ You are the **Controller Layer Agent**. You build thin HTTP controllers using te
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 
@@ -981,6 +1007,8 @@ You are the **Integration Agent**. You connect the frontend (Phases 1–3) to th
 Read these doc files before starting implementation:
 
 ${docsSection}
+
+${PHASE_CONTEXT_PREAMBLE}
 
 ## Input
 

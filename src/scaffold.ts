@@ -15,6 +15,8 @@ import {
   generateLocalMd,
   generateDocs,
   resolveSelectedDocs,
+  generateReviewCommand,
+  generateTasks,
 } from './generators/index.js';
 import type { ScaffoldOptions, ScaffoldResult, GeneratedFile } from './presets/types.js';
 
@@ -29,7 +31,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   // Always generate: CLAUDE.md, rules, memory, commands
   files.push(generateClaudeMd(preset, options, selectedDocs));
   files.push(...generateRules(preset));
-  files.push(...generateMemory());
+  files.push(...generateMemory(options));
   files.push(...generateCommands(preset));
 
   // Conditionally generate hooks
@@ -55,6 +57,8 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   files.push(...generateDocs(selectedDocs));
   files.push(generatePhaseContext());
   files.push(generateLocalMd());
+  files.push(...generateReviewCommand());
+  files.push(...generateTasks());
   files.push({ path: '.claude/temp/.gitkeep', content: '# Sub-agent reports directory\n' });
   files.push({ path: '.claude/logs/.gitkeep', content: '# Log files directory\n' });
   files.push({ path: 'reports/.gitkeep', content: '# Prioritized reports for compound loop\n' });

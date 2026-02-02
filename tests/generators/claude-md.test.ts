@@ -19,6 +19,7 @@ function mockOptions(overrides?: Partial<ScaffoldOptions>): ScaffoldOptions {
     preset: 'test', projectName: 'My Test App', targetDir: '/tmp/test',
     includeCompound: true, includeLaunchd: false, includeHooks: true,
     includeScripts: true, dryRun: false, force: false,
+    stateManagement: 'none', backend: 'none', orm: 'none',
     ...overrides,
   };
 }
@@ -83,13 +84,20 @@ describe('generateClaudeMd', () => {
     expect(result.content).toContain('ALWAYS update relevant README sections');
   });
 
-  it('should include Architecture Diagrams with @ references (not @import)', () => {
+  it('should include Architecture Diagrams section pointing to diagrams directory', () => {
     const result = generateClaudeMd(mockPreset(), mockOptions());
     expect(result.content).toContain('## Architecture Diagrams');
-    expect(result.content).toContain('@.claude/memory/diagrams/auth-flow.md');
-    expect(result.content).toContain('@.claude/memory/diagrams/navigation-flow.md');
-    expect(result.content).toContain('@.claude/memory/diagrams/data-fetching-flow.md');
-    expect(result.content).not.toMatch(/@import/);
+    expect(result.content).toContain('.claude/memory/diagrams/');
+    // Should NOT have hardcoded diagram @ references
+    expect(result.content).not.toMatch(/@\.claude\/memory\/diagrams\/.*-flow\.md/);
+  });
+
+  it('should include Diagram Maintenance protocol', () => {
+    const result = generateClaudeMd(mockPreset(), mockOptions());
+    expect(result.content).toContain('## Diagram Maintenance (IMPORTANT)');
+    expect(result.content).toContain('When to create a diagram');
+    expect(result.content).toContain('When to update a diagram');
+    expect(result.content).toContain('/init-diagrams');
   });
 
   it('should include Domain Knowledge section', () => {

@@ -1,176 +1,6 @@
 import type { Preset, GeneratedFile } from '../presets/types.js';
 
 export function generateCommands(preset: Preset): GeneratedFile[] {
-  // --- validate.md uses preset commands ---
-  const typecheckLine = preset.commands.typecheck
-    ? `- [ ] TypeScript/type check passes (\`${preset.commands.typecheck}\`)`
-    : '- [ ] TypeScript/type check passes (`N/A`)';
-
-  const validateContent = `# /validate — Quality Gate
-
-## Arguments
-
-- \`$ARGUMENTS\` — Phase identifier (e.g., "Phase 1", "Phase 3") and optionally the story ID
-
-## Instructions
-
-You are the **quality gate**. Your job is to verify that a phase's implementation meets quality standards before the team moves to the next phase. No phase should advance until validation passes.
-
-**Input:** $ARGUMENTS
-
-### Step 1: Parse Arguments
-
-Extract:
-- **Phase number** (1–7)
-- **Story ID** — if not provided, read from \`.phase-context.json\`
-
-### Step 2: Load Expected Deliverables
-
-Read the plan at \`docs/plans/PLAN-{story-ID}.md\` and extract the deliverable checklist for the target phase. Each deliverable should have an exact file path.
-
-### Step 3: Run Validation Checks
-
-Execute these checks in order. Record pass/fail for each.
-
-#### Check 1: File Existence
-
-For each deliverable file path in the plan:
-- Verify the file exists at the specified path
-- Verify the file is non-empty (> 0 bytes)
-- Record: \`{passed}/{total} files\`
-
-#### Check 2: Build
-
-Run the build to catch compilation and type errors early:
-\`\`\`bash
-# Frontend phases (1-3)
-cd apps/web && npx tsc --noEmit
-
-# Backend phases (4-6)
-cd apps/api && npx tsc --noEmit
-
-# Phase 7: Both
-${preset.commands.typecheck ?? 'npm run typecheck'}
-\`\`\`
-- Record: clean or error count
-
-#### Check 3: Tests Pass
-
-Run tests scoped to this phase's files:
-
-| Phase | Command |
-|-------|---------|
-| 1 | \`npx vitest run apps/web/src/components/__tests__/\` |
-| 2 | (no tests — types and hooks only; verify types compile in Check 2) |
-| 3 | \`npx vitest run apps/web/src/app/\` |
-| 4 | \`npx vitest run apps/api/src/modules/{module}/__tests__/{module}.repository.integration.spec.ts\` |
-| 5 | \`npx vitest run apps/api/src/modules/{module}/__tests__/{module}.service.spec.ts\` |
-| 6 | \`npx vitest run apps/api/src/modules/{module}/__tests__/{module}.e2e.spec.ts\` |
-| 7 | \`${preset.commands.test}\` (full suite) |
-
-- Record: \`{passed}/{total} tests\`
-- Note: Phase 4 requires Docker running for Testcontainers. If Docker is unavailable, report as \`SKIP\` (not fail).
-
-#### Check 4: Lint Clean
-
-\`\`\`bash
-# Frontend phases (1-3)
-cd apps/web && npx eslint --no-error-on-unmatched-pattern "src/**/*.{ts,tsx}"
-
-# Backend phases (4-6)
-cd apps/api && npx eslint --no-error-on-unmatched-pattern "src/**/*.ts"
-
-# Phase 7
-${preset.commands.lint}
-\`\`\`
-- Record: clean or error count
-
-#### Check 5: Component Size (Phases 1–3 Only)
-
-For frontend phases, check that all component files are under 80 lines:
-\`\`\`bash
-wc -l apps/web/src/components/*.tsx
-\`\`\`
-- Record: all under limit, or list offenders with line count
-
-#### Check 6: Test Coverage (Phases 4–6 Only)
-
-For backend phases, verify every \`.ts\` implementation file has a corresponding test:
-
-| Implementation | Expected Test |
-|----------------|---------------|
-| \`{module}.repository.ts\` | \`{module}.repository.integration.spec.ts\` |
-| \`{module}.service.ts\` | \`{module}.service.spec.ts\` |
-| \`{module}.controller.ts\` | \`{module}.e2e.spec.ts\` |
-
-- Record: \`{matched}/{total}\` implementation files have tests
-
-#### Check 7: Shared Types Export (Phase 2 Only)
-
-Verify that shared types are properly exported from \`libs/shared/src/index.ts\`:
-\`\`\`bash
-grep -c "export" libs/shared/src/index.ts
-\`\`\`
-- Record: exports found or missing
-
-#### Check 8: Phase Context Updated
-
-Check \`.phase-context.json\`:
-- File exists
-- Contains an entry for this phase number in \`phaseOutputs\`
-- \`completedPhases\` array includes this phase number
-
-### Step 4: Generate Report
-
-Print a structured validation report using box-drawing characters:
-
-**Pass example:**
-\`\`\`
-+------------------------------------------+
-|  VALIDATION REPORT -- Phase 1            |
-|  Story: US-001                           |
-+------------------------------------------+
-|  File Existence    PASS  (6/6 files)     |
-|  Build             PASS                  |
-|  Tests Pass        PASS  (12 tests)      |
-|  Lint Clean        PASS                  |
-|  Component Size    PASS  (all < 80 ln)   |
-|  Phase Context     PASS                  |
-+------------------------------------------+
-|  RESULT: PHASE 1 VALIDATED               |
-|  Ready for: /implement Phase 2           |
-+------------------------------------------+
-\`\`\`
-
-**Fail example:**
-\`\`\`
-+------------------------------------------+
-|  VALIDATION REPORT -- Phase 1            |
-|  Story: US-001                           |
-+------------------------------------------+
-|  File Existence    FAIL  (4/6 files)     |
-|    Missing: TodoForm.tsx, TodoForm.test   |
-|  Build             PASS                  |
-|  Tests Pass        FAIL  (10/12 passed)  |
-|    TodoItem.test > renders title: FAIL   |
-|  Lint Clean        PASS                  |
-|  Component Size    FAIL                  |
-|    TodoList.tsx: 94 lines (limit: 80)    |
-|  Phase Context     FAIL                  |
-|    .phase-context.json not found         |
-+------------------------------------------+
-|  RESULT: PHASE 1 BLOCKED                 |
-|  Fix 3 issues above before proceeding    |
-+------------------------------------------+
-\`\`\`
-
-### Step 5: Gate Decision
-
-- **ALL PASS** — Tell the user they can proceed: \`/commit\` to save progress, then \`/implement Phase {N+1}\` for the next phase
-- **ANY FAIL** — List the specific fixes needed. Do NOT allow proceeding. Suggest fixing issues and re-running \`/validate Phase {N}\`.
-- **SKIP (Docker unavailable)** — Warn but do not block. Suggest running repository tests later when Docker is available.
-`;
-
   // --- commit.md ---
   const commitContent = `# /commit — Phase-Scoped Conventional Commit
 
@@ -947,15 +777,98 @@ Any implementation hints, API endpoints needed, data models involved, or depende
 3. Remind the user to run \`/phased-plan\` next to create an implementation plan for this story
 `;
 
+  // --- init-diagrams.md ---
+  const initDiagramsContent = `# /init-diagrams — Analyze Codebase and Generate Architecture Diagrams
+
+## Arguments
+
+- \`$ARGUMENTS\` — Optional: specific directory to focus on (e.g., "src/auth", "apps/api"). If omitted, analyzes the entire codebase.
+
+## Instructions
+
+You are an **architecture analyst**. Your job is to read the existing codebase and generate Mermaid flowchart diagrams that document the key flows and patterns you discover.
+
+**Input:** $ARGUMENTS
+
+### Step 1: Scan the Codebase
+
+Read the project structure and source files to understand the codebase. Focus on:
+
+1. **Entry points** — main files, route definitions, server bootstrap
+2. **Module boundaries** — how the code is organized (features, layers, domains)
+3. **Data flow** — how data moves from user input through the system to storage and back
+4. **Middleware/interceptor chains** — request processing pipelines
+5. **State management** — how client-side state is structured and updated
+6. **Authentication/authorization** — how users are verified and permissions checked
+7. **Error handling** — how errors propagate and are handled
+8. **External integrations** — third-party APIs, databases, message queues
+
+### Step 2: Identify Diagram-Worthy Flows
+
+A flow deserves a diagram when it:
+- Has **3 or more steps** that execute in sequence or with branching
+- Involves **multiple modules or services** coordinating
+- Has **decision points** (if/else, guards, validations) that affect the path
+- Would take a developer **more than 30 seconds** to trace by reading code
+
+Do NOT create diagrams for:
+- Simple CRUD with no business logic
+- Single-file utilities
+- Config or setup that doesn't involve a flow
+
+### Step 3: Generate Diagrams
+
+For each identified flow, create a file at \`.claude/memory/diagrams/{name}-flow.md\` with this format:
+
+\`\`\`markdown
+# {Flow Name}
+
+\\\`\\\`\\\`mermaid
+flowchart TD
+    A[Step 1] --> B{Decision?}
+    B -->|Yes| C[Step 2a]
+    B -->|No| D[Step 2b]
+    C --> E[Step 3]
+    D --> E
+\\\`\\\`\\\`
+
+## Key Details
+- {Non-obvious decision or behavior}
+- {Important constraint or invariant}
+- {Error handling approach}
+\`\`\`
+
+**Naming conventions:**
+- Use descriptive kebab-case: \`auth-flow.md\`, \`order-processing-flow.md\`, \`websocket-connection-flow.md\`
+- Name after what the flow DOES, not what technology it uses
+- Suffix with \`-flow.md\`
+
+### Step 4: Report
+
+After generating all diagrams, print a summary:
+
+\`\`\`
+Diagrams generated: {count}
+Location: .claude/memory/diagrams/
+
+  {name}-flow.md — {one-line description}
+  {name}-flow.md — {one-line description}
+  ...
+
+These diagrams will be maintained automatically as you develop.
+To regenerate from scratch, run /init-diagrams again.
+\`\`\`
+`;
+
   return [
     { path: '.claude/commands/commit.md', content: commitContent },
     { path: '.claude/commands/implement.md', content: implementContent },
+    { path: '.claude/commands/init-diagrams.md', content: initDiagramsContent },
     { path: '.claude/commands/phased-plan.md', content: phasedPlanContent },
     { path: '.claude/commands/pr.md', content: prContent },
     { path: '.claude/commands/prd.md', content: prdContent },
     { path: '.claude/commands/progress.md', content: progressContent },
     { path: '.claude/commands/retro.md', content: retroContent },
     { path: '.claude/commands/story.md', content: storyContent },
-    { path: '.claude/commands/validate.md', content: validateContent },
   ];
 }

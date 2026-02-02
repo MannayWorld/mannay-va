@@ -254,6 +254,20 @@ describe('generateAgents', () => {
     });
   });
 
+  describe('phase context awareness', () => {
+    it('should include Phase Context Input section in all agents', () => {
+      for (const file of files) {
+        expect(file.content).toContain('## Phase Context Input');
+      }
+    });
+
+    it('should include recovery.failed_step reference in all agents', () => {
+      for (const file of files) {
+        expect(file.content).toContain('recovery.failed_step');
+      }
+    });
+  });
+
   describe('dynamic docs', () => {
     it('should include all selected docs in each agent', () => {
       const minimalDocs = ['msw-mocking', 'vitest-testing'];

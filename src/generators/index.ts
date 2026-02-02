@@ -12,3 +12,5 @@ export { generateLocalMd } from './local-md.js';
 export { generateDocs } from './docs.js';
 export { resolveSelectedDocs } from './docs-mapping.js';
 export type { DocName } from './docs-mapping.js';
+export { generateReviewCommand } from './review-command.js';
+export { generateTasks } from './tasks.js';

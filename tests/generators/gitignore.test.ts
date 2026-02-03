@@ -37,7 +37,7 @@ describe('updateGitignore', () => {
   });
 
   it('should not duplicate entries if already present', () => {
-    const existing = '# Claude Code local files\nCLAUDE.local.md\n.claude/settings.local.json\n.claude/temp/\n.claude/plans/\n.claude/summaries/*.html\n.claude/otto/\nlogs/\n';
+    const existing = '# Claude Code local files\nCLAUDE.local.md\n.claude/settings.local.json\n.claude/temp/\n.claude/plans/\n.claude/summaries/*.html\n.claude/autopilot/\nlogs/\n';
     const result = updateGitignore(existing);
     const occurrences = result.split('CLAUDE.local.md').length - 1;
     expect(occurrences).toBe(1);

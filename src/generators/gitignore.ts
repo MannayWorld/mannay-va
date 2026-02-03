@@ -4,7 +4,7 @@ const CLAUDE_GITIGNORE_ENTRIES = [
   '.claude/temp/',
   '.claude/plans/',
   '.claude/summaries/*.html',
-  '.claude/otto/',
+  '.claude/autopilot/',
   'logs/',
 ];
 

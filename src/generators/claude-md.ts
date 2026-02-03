@@ -118,7 +118,7 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selec
   lines.push('- `/review` — Multi-agent P0-P2 code review');
   lines.push('- `/doc` — Per-file JSON documentation');
   lines.push('- `/summary` — Synthesize docs into HTML narrative');
-  lines.push('- `/otto` — Full autonomous mode (spec→task→next→test→review→doc→summary)');
+  lines.push('- `/autopilot` — Full autonomous mode (spec→task→next→test→review→doc→summary)');
   lines.push('- `/browser` — Playwright browser automation');
   lines.push('- `/add-skill` — Add new skills dynamically');
   lines.push('- `/compress-docs` — Compress docs into agent-optimized format');

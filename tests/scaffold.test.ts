@@ -233,7 +233,7 @@ describe('scaffold', () => {
     expect(claudeMd!.content).toContain('## Skills (Framework-Agnostic Workflows)');
     expect(claudeMd!.content).toContain('/spec');
     expect(claudeMd!.content).toContain('/task');
-    expect(claudeMd!.content).toContain('/otto');
+    expect(claudeMd!.content).toContain('/autopilot');
     expect(claudeMd!.content).toContain('/browser');
     expect(claudeMd!.content).toContain('/add-skill');
     expect(claudeMd!.content).toContain('/compress-docs');
@@ -248,7 +248,7 @@ describe('scaffold', () => {
 
   it('should include skill command files', () => {
     const result = scaffold(defaultOptions());
-    const skillCommands = ['spec.md', 'task.md', 'test.md', 'doc.md', 'summary.md', 'otto.md', 'browser.md'];
+    const skillCommands = ['spec.md', 'task.md', 'test.md', 'doc.md', 'summary.md', 'autopilot.md', 'browser.md'];
     for (const cmd of skillCommands) {
       expect(result.files.some((f) => f.path === `.claude/commands/${cmd}`)).toBe(true);
     }
@@ -281,7 +281,7 @@ describe('scaffold', () => {
     const gitignore = result.files.find((f) => f.path === '.gitignore');
     expect(gitignore!.content).toContain('.claude/plans/');
     expect(gitignore!.content).toContain('.claude/summaries/*.html');
-    expect(gitignore!.content).toContain('.claude/otto/');
+    expect(gitignore!.content).toContain('.claude/autopilot/');
   });
 
   it('should not include story.md or phased-plan.md commands (replaced by /task)', () => {

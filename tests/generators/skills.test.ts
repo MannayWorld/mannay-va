@@ -7,7 +7,7 @@ const EXPECTED_SKILL_FILES = [
   'test.md',
   'doc.md',
   'summary.md',
-  'otto.md',
+  'autopilot.md',
   'browser.md',
 ];
 
@@ -151,28 +151,28 @@ describe('generateSkills', () => {
     });
   });
 
-  describe('otto.md', () => {
-    const otto = files.find((f) => f.path.endsWith('otto.md'))!;
+  describe('autopilot.md', () => {
+    const autopilot = files.find((f) => f.path.endsWith('autopilot.md'))!;
 
     it('should contain Full Autonomous Mode heading', () => {
-      expect(otto.content).toContain('# /otto — Full Autonomous Mode');
+      expect(autopilot.content).toContain('# /autopilot — Full Autonomous Mode');
     });
 
     it('should reference all pipeline stages', () => {
-      expect(otto.content).toContain('/spec');
-      expect(otto.content).toContain('/task');
-      expect(otto.content).toContain('/next');
-      expect(otto.content).toContain('/review');
-      expect(otto.content).toContain('/doc all');
-      expect(otto.content).toContain('/summary');
+      expect(autopilot.content).toContain('/spec');
+      expect(autopilot.content).toContain('/task');
+      expect(autopilot.content).toContain('/next');
+      expect(autopilot.content).toContain('/review');
+      expect(autopilot.content).toContain('/doc all');
+      expect(autopilot.content).toContain('/summary');
     });
 
     it('should contain progress display', () => {
-      expect(otto.content).toContain('OTTO — Autonomous Progress');
+      expect(autopilot.content).toContain('AUTOPILOT — Progress');
     });
 
     it('should handle failures gracefully', () => {
-      expect(otto.content).toContain('Failure Handling');
+      expect(autopilot.content).toContain('Failure Handling');
     });
   });
 

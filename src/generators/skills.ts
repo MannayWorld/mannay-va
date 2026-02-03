@@ -494,7 +494,7 @@ Write an HTML file to \`.claude/summaries/{name}-summary.html\`:
 \`\`\`
 `;
 
-  const ottoContent = `# /otto — Full Autonomous Mode
+  const autopilotContent = `# /autopilot — Full Autonomous Mode
 
 ## Arguments
 
@@ -556,7 +556,7 @@ After each stage, print progress:
 
 \`\`\`
 +--------------------------------------------------+
-|  OTTO — Autonomous Progress                       |
+|  AUTOPILOT — Progress                       |
 +--------------------------------------------------+
 |  [done] Spec       SPEC-{name}.md                 |
 |  [done] Tasks      12 tasks in 4 sessions         |
@@ -665,7 +665,7 @@ Run accessibility and basic visual tests:
     { path: '.claude/commands/test.md', content: testContent },
     { path: '.claude/commands/doc.md', content: docContent },
     { path: '.claude/commands/summary.md', content: summaryContent },
-    { path: '.claude/commands/otto.md', content: ottoContent },
+    { path: '.claude/commands/autopilot.md', content: autopilotContent },
     { path: '.claude/commands/browser.md', content: browserContent },
   ];
 }

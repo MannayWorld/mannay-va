@@ -51,7 +51,7 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selec
   lines.push('## Memory Protocol');
   lines.push('- After each feature chunk → append summary to `.claude/memory/summaries.md`');
   lines.push('- Update `.claude/memory/tasks.json` with passes: true/false');
-  lines.push('- End each phase with "summarize for next phase"');
+  lines.push('- End each session with "summarize for next session"');
   lines.push('- Sub-agents write reports to `.claude/temp/`');
   lines.push('');
 

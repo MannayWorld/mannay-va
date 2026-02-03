@@ -52,7 +52,7 @@ describe('generateTasks', () => {
       expect(parsed.sessions[0].id).toBe('S1');
     });
 
-    it('should have a task with required fields', () => {
+    it('should have a task with required fields (no phase)', () => {
       const parsed = JSON.parse(tasksJson.content);
       const task = parsed.sessions[0].tasks[0];
       expect(task.id).toBe('S1-T1');
@@ -63,9 +63,9 @@ describe('generateTasks', () => {
       expect(task).toHaveProperty('type');
       expect(task).toHaveProperty('depends_on');
       expect(task).toHaveProperty('assigned_agent');
-      expect(task).toHaveProperty('phase');
       expect(task).toHaveProperty('done_when');
       expect(task).toHaveProperty('output');
+      expect(task).not.toHaveProperty('phase');
     });
 
     it('should have session with required fields', () => {
@@ -102,15 +102,15 @@ describe('generateTasks', () => {
       expect(next.content).toContain('$ARGUMENTS');
     });
 
-    it('should reference phase agent dispatch table', () => {
-      expect(next.content).toContain('.claude/agents/frontend-phase-1.md');
-      expect(next.content).toContain('.claude/agents/backend-phase-4.md');
-      expect(next.content).toContain('.claude/agents/integration-phase-7.md');
-    });
-
-    it('should reference skill agents for phaseless tasks', () => {
+    it('should reference skill agents for dispatch', () => {
       expect(next.content).toContain('.claude/agents/frontend-developer.md');
       expect(next.content).toContain('.claude/agents/backend-architect.md');
+    });
+
+    it('should not reference phase agents', () => {
+      expect(next.content).not.toContain('frontend-phase-1');
+      expect(next.content).not.toContain('backend-phase-4');
+      expect(next.content).not.toContain('integration-phase-7');
     });
 
     it('should contain NEXT TASK display box', () => {

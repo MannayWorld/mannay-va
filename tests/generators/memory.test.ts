@@ -51,7 +51,6 @@ describe('generateMemory', () => {
     const parsed = JSON.parse(tasks!.content);
     expect(parsed).toHaveProperty('storyId', null);
     expect(parsed).toHaveProperty('features');
-    expect(parsed).toHaveProperty('current_phase', null);
     expect(parsed).toHaveProperty('context_for_next', '');
   });
 

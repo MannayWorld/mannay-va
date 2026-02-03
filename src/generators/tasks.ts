@@ -22,7 +22,6 @@ export function generateTasks(): GeneratedFile[] {
             type: 'frontend',
             depends_on: [],
             assigned_agent: null,
-            phase: null,
             done_when: 'Describe verification criteria',
             output: null,
           },
@@ -73,7 +72,6 @@ Print the task details:
 |  Title:       Add user profile endpoint           |
 |  Session:     S1 — User Management                |
 |  Type:        backend                             |
-|  Phase:       5                                   |
 |  Priority:    1                                   |
 +--------------------------------------------------+
 |  Description:                                     |
@@ -114,22 +112,13 @@ Update the task's status to \`"in_progress"\` in \`tasks.json\`.
 
 #### Step 3: Dispatch to Agent
 
-Based on the task's \`type\` and \`phase\` fields, dispatch to the appropriate agent:
+Based on the task's \`type\` field, dispatch to the appropriate agent:
 
-| Type | Phase | Agent |
-|------|-------|-------|
-| \`frontend\` | 1 | \`.claude/agents/frontend-phase-1.md\` |
-| \`frontend\` | 2 | \`.claude/agents/frontend-phase-2.md\` |
-| \`frontend\` | 3 | \`.claude/agents/frontend-phase-3.md\` |
-| \`backend\` | 4 | \`.claude/agents/backend-phase-4.md\` |
-| \`backend\` | 5 | \`.claude/agents/backend-phase-5.md\` |
-| \`backend\` | 6 | \`.claude/agents/backend-phase-6.md\` |
-| \`integration\` | 7 | \`.claude/agents/integration-phase-7.md\` |
-| \`frontend\` | \`null\` | \`.claude/agents/frontend-developer.md\` |
-| \`backend\` | \`null\` | \`.claude/agents/backend-architect.md\` |
-| *(any)* | \`null\` | Use the task description directly, no agent |
-
-When a task has a \`type\` but no \`phase\`, dispatch to the corresponding skill agent (\`frontend-developer.md\` or \`backend-architect.md\`) instead of using raw description.
+| Type | Agent |
+|------|-------|
+| \`frontend\` | \`.claude/agents/frontend-developer.md\` |
+| \`backend\` | \`.claude/agents/backend-architect.md\` |
+| *(any other)* | Use the task description directly, no agent |
 
 Implement the task following the agent's instructions and the task's description.
 

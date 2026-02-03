@@ -137,17 +137,17 @@ describe('scaffold', () => {
     }
   });
 
-  it('should always include agent files (phase agents + reviewers + skill agents)', () => {
+  it('should always include agent files (reviewers + skill agents)', () => {
     const result = scaffold(defaultOptions());
     const agentFiles = result.files.filter((f) => f.path.startsWith('.claude/agents/'));
-    // 7 phase agents + 2 reviewers + 4 skill agents = 13
-    expect(agentFiles).toHaveLength(13);
+    // 2 reviewers + 4 skill agents = 6
+    expect(agentFiles).toHaveLength(6);
   });
 
-  it('should always include phase-context.json', () => {
+  it('should not include phase-context.json', () => {
     const result = scaffold(defaultOptions());
     const phaseContext = result.files.find((f) => f.path === '.phase-context.json');
-    expect(phaseContext).toBeDefined();
+    expect(phaseContext).toBeUndefined();
   });
 
   it('should always include CLAUDE.local.md', () => {

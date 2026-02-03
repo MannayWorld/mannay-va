@@ -7,7 +7,7 @@ export function generateMemory(_options: ScaffoldOptions): GeneratedFile[] {
       content: `# Session Summaries
 
 ## Format
-- **Phase X — [Title]**: Brief summary of what was accomplished, key decisions, blockers.
+- **Session X — [Title]**: Brief summary of what was accomplished, key decisions, blockers.
 
 ## Entries
 <!-- Append summaries here after each feature chunk -->
@@ -27,7 +27,7 @@ export function generateMemory(_options: ScaffoldOptions): GeneratedFile[] {
     {
       path: '.claude/memory/tasks.json',
       content: JSON.stringify(
-        { storyId: null, features: [], current_phase: null, context_for_next: '' },
+        { storyId: null, features: [], context_for_next: '' },
         null,
         2,
       ) + '\n',
@@ -36,7 +36,7 @@ export function generateMemory(_options: ScaffoldOptions): GeneratedFile[] {
       path: '.claude/memory/session-log.txt',
       content: `# Session Log
 # Auto-appended by Claude after each session
-# Format: [ISO timestamp] Phase X — short description
+# Format: [ISO timestamp] Session X — short description
 `,
     },
     {

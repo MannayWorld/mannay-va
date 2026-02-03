@@ -2,35 +2,33 @@ import type { Preset, GeneratedFile } from '../presets/types.js';
 
 export function generateCommands(preset: Preset): GeneratedFile[] {
   // --- commit.md ---
-  const commitContent = `# /commit — Phase-Scoped Conventional Commit
+  const commitContent = `# /commit — Conventional Commit
 
 ## Arguments
 
-- \`$ARGUMENTS\` — Optional: phase number or custom scope (e.g., "Phase 3", "docs")
+- \`$ARGUMENTS\` — Optional: custom scope (e.g., "auth", "dashboard", "api")
 
 ## Instructions
 
-You are creating a **conventional commit** scoped to the current phase of work.
+You are creating a **conventional commit** scoped to the current unit of work.
 
 **Input:** $ARGUMENTS
 
 ### Step 1: Determine Scope
 
-Check \`.phase-context.json\` for the current story and phase context. Determine:
-- **Story ID** (e.g., \`US-001\`)
-- **Phase number** (from arguments or the latest completed phase in context)
-- **Phase name** (e.g., "presentational-ui", "api-client", "repository-layer")
+Check \`.claude/tasks/tasks.json\` for the current session and task context. Determine:
+- **Session ID** (e.g., \`S1\`)
+- **Task ID** (e.g., \`S1-T3\`)
+- **Scope** — derive from the task type or use $ARGUMENTS if provided
 
-Phase scope mappings:
-| Phase | Scope |
-|-------|-------|
-| 1 | \`ui\` |
-| 2 | \`api-client\` |
-| 3 | \`smart-components\` |
-| 4 | \`repository\` |
-| 5 | \`service\` |
-| 6 | \`controller\` |
-| 7 | \`integration\` |
+Scope mappings by task type:
+| Type | Default Scope |
+|------|--------------|
+| \`frontend\` | \`ui\` |
+| \`backend\` | \`api\` |
+| \`integration\` | \`integration\` |
+| \`infra\` | \`infra\` |
+| \`docs\` | \`docs\` |
 
 ### Step 2: Analyze Changes
 
@@ -49,8 +47,8 @@ Follow conventional commits format:
 
 {body — what was built and why}
 
-Story: {story-ID}
-Phase: {N}/7 — {phase title}
+Task: {task-ID}
+Session: {session-ID}
 \`\`\`
 
 **Examples:**
@@ -60,18 +58,18 @@ feat(ui): add TaskCard and TaskList components
 Build presentational components for task display with TypeScript
 props, Tailwind styling, and unit tests.
 
-Story: US-001
-Phase: 1/7 — Presentational UI
+Task: S1-T1
+Session: S1
 \`\`\`
 
 \`\`\`
-feat(repository): add task repository with Testcontainers tests
+feat(api): add user profile endpoint
 
-Implement Drizzle-based TaskRepository with full CRUD operations.
-Tests use Testcontainers with real PostgreSQL.
+Implement GET /api/users/:id with proper DTO mapping
+and comprehensive test coverage.
 
-Story: US-001
-Phase: 4/7 — Repository Layer
+Task: S2-T3
+Session: S2
 \`\`\`
 
 ### Step 4: Execute
@@ -79,127 +77,11 @@ Phase: 4/7 — Repository Layer
 1. Stage all relevant files: \`git add {files}\`
 2. Create the commit with the generated message
 3. Print the commit hash and summary
-4. If this is Phase 7, remind the user to run \`/pr\` to create the pull request
-`;
-
-  // --- implement.md ---
-  const implementContent = `# /implement — Phase Dispatcher
-
-## Arguments
-
-- \`$ARGUMENTS\` — Phase identifier (e.g., "Phase 1", "Phase 3", "Phase 7") and optionally the story ID
-
-## Instructions
-
-You are the **phase dispatcher**. Your job is to route implementation work to the correct phase agent with the right context.
-
-**Input:** $ARGUMENTS
-
-### Step 1: Parse Arguments
-
-Extract:
-- **Phase number** (1–7) from the arguments
-- **Story ID** (optional) — if not provided, look for the most recent plan in \`docs/plans/PLAN-*.md\`
-
-### Step 2: Load the Plan
-
-Read the plan file at \`docs/plans/PLAN-{story-ID}.md\`. If it doesn't exist, tell the user to run \`/phased-plan\` first.
-
-Extract the section for the target phase, including:
-- Deliverables (file paths)
-- BDD mapping or business rules
-- Any phase-specific context (API contract, database schema, etc.)
-
-### Step 3: Load Phase Context Chain
-
-Read \`.phase-context.json\` from the project root. This file tracks outputs from completed phases.
-
-See \`docs/phase-context-chaining.md\` for the full format specification.
-
-**If the file exists:**
-- Verify the \`storyId\` matches
-- Check that prerequisite phases are in \`completedPhases\`:
-  - Phase 1: no prerequisites
-  - Phase 2: Phase 1 complete
-  - Phase 3: Phases 1 and 2 complete
-  - Phase 4: Phase 2 complete (shared types needed)
-  - Phase 5: Phase 4 complete
-  - Phase 6: Phase 5 complete
-  - Phase 7: Phases 1–6 complete
-- Extract relevant \`phaseOutputs\` for the target phase
-
-**If the file doesn't exist:**
-- Phase 1: Create it with story metadata
-- Phase 2+: Warn the user. Offer to scan existing files and reconstruct context, or ask them to re-run earlier phases.
-
-### Step 4: Dispatch to Agent
-
-Load the correct agent file based on phase number:
-
-| Phase | Agent File |
-|-------|-----------|
-| 1 | \`.claude/agents/frontend-phase-1.md\` |
-| 2 | \`.claude/agents/frontend-phase-2.md\` |
-| 3 | \`.claude/agents/frontend-phase-3.md\` |
-| 4 | \`.claude/agents/backend-phase-4.md\` |
-| 5 | \`.claude/agents/backend-phase-5.md\` |
-| 6 | \`.claude/agents/backend-phase-6.md\` |
-| 7 | \`.claude/agents/integration-phase-7.md\` |
-
-Read the agent file and follow its instructions, passing along:
-- The phase deliverables from the plan
-- Context from previous phases (from \`.phase-context.json\`)
-- The original BDD scenarios from the user story
-
-### Step 5: Execute Implementation
-
-Implement all deliverables listed for this phase following the agent's rules.
-
-### Step 6: Write Phase Context
-
-After implementation, update \`.phase-context.json\`:
-
-1. Add this phase number to \`completedPhases\`
-2. Set \`currentPhase\` to the next phase number
-3. Add this phase's outputs to \`phaseOutputs.{N}\` with:
-   - \`phase\` — phase title
-   - \`files\` — array of file paths created
-   - \`testFiles\` — array of test file paths
-   - \`testCount\` — number of test cases
-   - Phase-specific keys (see table below)
-
-**Phase-specific output keys:**
-
-| Phase | Keys |
-|-------|------|
-| 1 | \`components\`, \`propsInterfaces\` |
-| 2 | \`sharedTypes\`, \`apiHooks\`, \`endpoints\`, \`mswHandlers\` |
-| 3 | \`pages\`, \`stores\` |
-| 4 | \`entities\`, \`repositories\`, \`schema\` |
-| 5 | \`services\`, \`domainTypes\` |
-| 6 | \`controllers\`, \`modules\`, \`dtos\` |
-| 7 | \`integrationNotes\` |
-
-### Step 7: Summary
-
-Print a summary of what was created:
-
-\`\`\`
-Phase {N} Complete: {Phase Title}
----------------------------------
-Files created:  {count}
-Tests written:  {count}
-Context saved:  .phase-context.json updated
-
-Next steps:
-  /validate Phase {N}  -- verify quality gates
-  /commit              -- save progress
-  /progress            -- check overall status
-\`\`\`
+4. Suggest running \`/next\` to pick up the next task
 `;
 
   // --- pr.md ---
-  const prContent = `# /pr — Create Pull Request with Phase Breakdown
+  const prContent = `# /pr — Create Pull Request
 
 ## Arguments
 
@@ -207,22 +89,21 @@ Next steps:
 
 ## Instructions
 
-You are creating a **pull request** that summarizes all phase commits for a completed feature.
+You are creating a **pull request** that summarizes all session work for a completed feature.
 
 **Input:** $ARGUMENTS
 
 ### Step 1: Gather Context
 
-1. Read \`.phase-context.json\` for the story ID and completed phases
-2. Read the user story at \`docs/stories/{story-ID}.md\` for the feature description
-3. Read the plan at \`docs/plans/PLAN-{story-ID}.md\` for the phase breakdown
-4. Run \`git log main..HEAD --oneline\` to get all commits on this branch
+1. Read \`.claude/tasks/tasks.json\` for session statuses and completed tasks
+2. Read any spec at \`.claude/specs/SPEC-*.md\` for the feature description
+3. Run \`git log main..HEAD --oneline\` to get all commits on this branch
 
 ### Step 2: Generate PR Content
 
 Create the PR with this structure:
 
-**Title:** \`feat: {story title}\` (under 72 characters)
+**Title:** \`feat: {feature title}\` (under 72 characters)
 
 **Body:**
 \`\`\`markdown
@@ -230,43 +111,15 @@ Create the PR with this structure:
 
 {2-3 sentence description of what this feature does, written for a code reviewer}
 
-## Story Reference
+## Sessions Completed
 
-- Story: {story-ID} — {title}
-- PRD: {PRD file path}
+### S1: {Session Title} ✅
+- Tasks completed: {count}
+- Key deliverables: {list}
 
-## Phase Breakdown
-
-### Phase 1: Presentational UI ✅
-- Built: {component list}
-- Tests: {count} unit tests
-
-### Phase 2: API Client & Mocks ✅
-- Hooks: {hook list}
-- MSW handlers: {handler list}
-- Shared types: {type list}
-
-### Phase 3: Smart Components ✅
-- Pages: {page list}
-- Stores: {store list}
-- Tests: {count} integration tests
-
-### Phase 4: Repository Layer ✅
-- Schema: {table list}
-- Repositories: {repo list}
-- Tests: {count} with Testcontainers
-
-### Phase 5: Service Layer ✅
-- Services: {service list}
-- Tests: {count} with mocked repos
-
-### Phase 6: Controller Layer ✅
-- Endpoints: {endpoint list}
-- Tests: {count} E2E tests
-
-### Phase 7: Integration ✅
-- MSW mocks removed for production paths
-- E2E verification passing
+### S2: {Session Title} ✅
+- Tasks completed: {count}
+- Key deliverables: {list}
 
 ## Test Plan
 
@@ -275,11 +128,10 @@ Create the PR with this structure:
 - [ ] Lint clean (\`npm run lint\`)
 - [ ] Type check clean (\`npm run typecheck\`)
 - [ ] Manual smoke test of primary user flow
-- [ ] Verify no MSW handlers leak into production
 
-## BDD Scenarios Covered
+## Verification Criteria
 
-{List each scenario from the user story with ✅}
+{List each done_when criteria from tasks with ✅}
 \`\`\`
 
 ### Step 3: Create the PR
@@ -357,73 +209,59 @@ What are we explicitly NOT building in this iteration?
 `;
 
   // --- progress.md ---
-  const progressContent = `# /progress — Visual Phase Progress
+  const progressContent = `# /progress — Visual Task Progress
 
 ## Arguments
 
-- \`$ARGUMENTS\` — Optional: story ID (e.g., "US-001"). If omitted, reads from \`.phase-context.json\`.
+- \`$ARGUMENTS\` — Optional: session ID (e.g., "S1"). If omitted, shows all sessions.
 
 ## Instructions
 
-You are generating a **visual progress report** showing which phases are complete, in-progress, or pending for the current feature.
+You are generating a **visual progress report** showing which sessions and tasks are complete, in-progress, or pending.
 
 **Input:** $ARGUMENTS
 
 ### Step 1: Load State
 
-1. Read \`.phase-context.json\` for the story ID and \`completedPhases\` array
-2. Read the plan at \`docs/plans/PLAN-{story-ID}.md\` to get the full phase list
-3. Run \`git log main..HEAD --oneline\` to detect any uncommitted phase work
+1. Read \`.claude/tasks/tasks.json\` for all sessions and their tasks
+2. Run \`git log main..HEAD --oneline\` to detect commits on this branch
 
-Determine the status of each phase:
-- **Done** — listed in \`completedPhases\` and has a matching commit
-- **Active** — has deliverable files on disk but not yet in \`completedPhases\` (work in progress)
-- **Pending** — no files created yet
+Determine the status of each task:
+- **Done** — \`status: "done"\`
+- **Active** — \`status: "in_progress"\`
+- **Pending** — \`status: "pending"\` with all dependencies met
+- **Blocked** — \`status: "pending"\` with unmet dependencies
 
 ### Step 2: Generate Progress Display
 
-Print an ASCII progress bar and phase table:
+Print an ASCII progress bar and session table:
 
 \`\`\`
-  US-001: Todo List Management
+  Feature: {spec title or branch name}
   ================================================
 
-  Progress: [################........] 4/7 phases (57%)
+  Progress: [################........] 8/14 tasks (57%)
 
-  Phase  Status   Title                    Files  Tests
-  -----  -------  -----------------------  -----  -----
-    1    [done]   Presentational UI          6     12
-    2    [done]   API Client & Mocks         3      -
-    3    [done]   Smart Components           3      4
-    4    [done]   Repository Layer           4      8
-    5    [    ]   Service Layer              -      -
-    6    [    ]   Controller Layer           -      -
-    7    [    ]   Integration                -      -
+  Session    Status     Title                  Done   Total
+  ---------  --------  ----------------------  ----   -----
+  S1         [done]    User Management           3       3
+  S2         [active]  Notifications             1       4
+  S3         [pending] Settings                  0       3
+  S4         [pending] Dashboard                 0       4
 
-  Next step: /implement Phase 5
+  Active: S2-T2 "Add push notification API"
+  Next eligible: S2-T3
+
   ================================================
 \`\`\`
 
-**Active phase (work in progress):**
-\`\`\`
-  Progress: [################=>......] 4.5/7 phases
+### Step 3: Show Blocked Tasks
 
-    5    [>>>>]   Service Layer              1/2    0/8
-\`\`\`
-
-### Step 3: Show Phase Dependencies
-
-If the next pending phase has dependencies, show them:
+If any eligible tasks have unmet dependencies, show them:
 
 \`\`\`
-  Dependencies for Phase 5:
-    Phase 4 (Repository Layer)  [done]  -- provides repository interfaces
-\`\`\`
-
-If dependencies are unmet:
-\`\`\`
-  BLOCKED: Phase 5 requires Phase 4 to be completed first.
-  Run: /implement Phase 4
+  Blocked tasks:
+    S3-T1 "Settings API" — waiting on S2-T4 [in_progress]
 \`\`\`
 
 ### Step 4: Summary Stats
@@ -433,13 +271,11 @@ Show aggregate stats at the bottom:
 \`\`\`
   Summary
   -------
-  Files created:    16 / ~23 estimated
-  Tests written:    24 / ~37 estimated
-  Commits:          4
+  Tasks completed:  8 / 14
+  Sessions done:    1 / 4
+  Commits:          12
   Time on branch:   2 sessions
 \`\`\`
-
-File counts come from \`.phase-context.json\` outputs. Estimates come from the plan's deliverable counts.
 
 ### Step 5: Next Action
 
@@ -447,11 +283,10 @@ Based on the current state, recommend the next action:
 
 | State | Recommendation |
 |-------|----------------|
-| Phase N just completed, not validated | Run \`/validate Phase {N}\` |
-| Phase N validated, not committed | Run \`/commit\` |
-| Phase N committed, next phase ready | Run \`/implement Phase {N+1}\` |
-| All 7 phases complete | Run \`/pr\` to create the pull request |
-| All 7 phases complete + PR exists | Run \`/retro\` for retrospective |
+| Task just completed | Run \`/next\` for the next task |
+| Session just completed | Run \`/next batch\` for parallel sessions |
+| All tasks complete | Run \`/pr\` to create the pull request |
+| All done + PR exists | Run \`/retro\` for retrospective |
 `;
 
   // --- retro.md ---
@@ -459,7 +294,7 @@ Based on the current state, recommend the next action:
 
 ## Arguments
 
-- \`$ARGUMENTS\` — Optional: story ID (e.g., "US-001") or branch name. If omitted, analyzes the current branch.
+- \`$ARGUMENTS\` — Optional: branch name. If omitted, analyzes the current branch.
 
 ## Instructions
 
@@ -475,9 +310,6 @@ You are generating a **retrospective report** for a completed feature. Your job 
 # All commits on the feature branch
 git log main..HEAD --oneline --format="%h %s"
 
-# Commits per phase (by scope in commit message)
-git log main..HEAD --oneline --grep="(ui):" --grep="(api-client):" --grep="(smart-components):" --grep="(repository):" --grep="(service):" --grep="(controller):" --grep="(integration):"
-
 # Files changed per commit
 git log main..HEAD --stat --format="%h %s"
 
@@ -487,94 +319,81 @@ git diff main..HEAD --stat
 
 #### Project Artifacts
 
-- Read \`.phase-context.json\` for the story ID and completed phases
-- Read the plan at \`docs/plans/PLAN-{story-ID}.md\` for planned vs. actual deliverables
-- Read the user story at \`docs/stories/{story-ID}.md\` for BDD scenarios
+- Read \`.claude/tasks/tasks.json\` for sessions and completed tasks
+- Read any spec at \`.claude/specs/SPEC-*.md\` for planned deliverables
 
-### Step 2: Analyze Phase Delivery
+### Step 2: Analyze Session Delivery
 
-For each phase (1–7), report:
+For each session, report:
 
 | Metric | How to Measure |
 |--------|----------------|
-| Commits | Count commits matching the phase scope |
-| Files created | Count new files in that phase's commit(s) |
+| Commits | Count commits matching the session scope |
+| Tasks completed | Count tasks with \`status: "done"\` |
+| Files created | Count new files in that session's commits |
 | Files modified | Count files changed after initial commit (rework) |
 | Test count | Count \`it()\` or \`test()\` calls in test files |
 
-Flag phases with **high rework** (multiple commits modifying the same files), which indicates the phase wasn't completed cleanly on the first pass.
+Flag sessions with **high rework** (multiple commits modifying the same files), which indicates tasks weren't completed cleanly on the first pass.
 
 ### Step 3: Identify Patterns
 
 Analyze the git history for these patterns:
 
 #### Iteration Patterns
-- **Single-pass phases** — completed in one commit (ideal)
-- **Multi-commit phases** — required fixes after initial implementation
-- **Fix-after-validate** — commits that follow a validation failure
+- **Single-commit tasks** — completed in one commit (ideal)
+- **Multi-commit tasks** — required fixes after initial implementation
+- **Fix-after-review** — commits that follow a review finding
 
 #### Common Issues
 Look for these in commit messages and diffs:
 - Type errors fixed after implementation
 - Test failures fixed after writing
 - Lint fixes as separate commits
-- Import/export issues between shared types and consumers
-
-#### Contract Drift
-Check if Phase 7 (integration) required changes to earlier phases:
-- Shared types modified in Phase 7 commits
-- API hooks updated after backend was built
-- MSW handlers changed to match real API behavior
+- Contract mismatches between frontend and backend tasks
 
 ### Step 4: Generate Report
 
 \`\`\`
 +--------------------------------------------------+
-|  RETROSPECTIVE -- US-001: {Story Title}           |
-|  Branch: feat/US-001-{name}                       |
+|  RETROSPECTIVE — {Feature Title}                  |
+|  Branch: feat/{name}                              |
 |  Commits: {total} | Files: {total}                |
 +--------------------------------------------------+
 
-  Phase Delivery
+  Session Delivery
   -----------------------------------------------
-  Phase 1 (UI)              1 commit    6 files
-  Phase 2 (API Client)      1 commit    3 files
-  Phase 3 (Smart Components) 2 commits  3 files  *
-  Phase 4 (Repository)      1 commit    4 files
-  Phase 5 (Service)         1 commit    2 files
-  Phase 6 (Controller)      1 commit    3 files
-  Phase 7 (Integration)     1 commit    2 files
+  S1 (User Management)     3 commits   8 files
+  S2 (Notifications)       4 commits   6 files  *
+  S3 (Settings)            2 commits   5 files
 
-  * = required iteration (multiple commits)
+  * = required iteration (multiple commits per task)
 
   Delivery Quality
   -----------------------------------------------
-  Single-pass phases:     6/7 (86%)
-  Total rework commits:   1
-  Contract drift:         None detected
-  Test count:             37 tests across 8 files
+  Single-commit tasks:  10/14 (71%)
+  Total rework commits:  4
+  Test count:            37 tests across 8 files
 
   Patterns Observed
   -----------------------------------------------
-  - Phase 3 required a second commit to fix MSW
-    handler URL matching in integration tests
-  - All backend phases completed in single pass
-    (inside-out TDD working well)
+  - S2 had rework on notification API contract
+    (frontend and backend had different expectations)
+  - All S1 tasks completed in single commits (clean)
 
   Suggestions
   -----------------------------------------------
-  1. MSW handlers should use wildcard origins
-     (*/api/...) to avoid URL mismatch in Node.js
-     test environments.
-  2. Consider adding a pre-phase checklist for
-     Phase 3 to verify MSW setup before wiring.
+  1. Define API contracts in /spec before splitting
+     into sessions to avoid contract drift.
+  2. Consider running /review after each session
+     instead of at the end.
 
 +--------------------------------------------------+
 \`\`\`
 
 ### Step 5: Save Report
 
-Write the report to \`docs/retros/RETRO-{story-ID}.md\` (create the \`docs/retros/\` directory if needed).
+Write the report to \`docs/retros/RETRO-{branch-name}.md\` (create the \`docs/retros/\` directory if needed).
 
 Print the report to the terminal and confirm the file path.
 `;
@@ -664,7 +483,6 @@ To regenerate from scratch, run /init-diagrams again.
 
   return [
     { path: '.claude/commands/commit.md', content: commitContent },
-    { path: '.claude/commands/implement.md', content: implementContent },
     { path: '.claude/commands/init-diagrams.md', content: initDiagramsContent },
     { path: '.claude/commands/pr.md', content: prContent },
     { path: '.claude/commands/prd.md', content: prdContent },

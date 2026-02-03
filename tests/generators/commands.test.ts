@@ -15,7 +15,6 @@ function mockPreset(overrides?: Partial<Preset>): Preset {
 
 const EXPECTED_COMMAND_FILES = [
   'commit.md',
-  'implement.md',
   'init-diagrams.md',
   'pr.md',
   'prd.md',
@@ -24,9 +23,9 @@ const EXPECTED_COMMAND_FILES = [
 ];
 
 describe('generateCommands', () => {
-  it('should return exactly 7 command files', () => {
+  it('should return exactly 6 command files', () => {
     const result = generateCommands(mockPreset());
-    expect(result).toHaveLength(7);
+    expect(result).toHaveLength(6);
   });
 
   it('should have all paths under .claude/commands/', () => {
@@ -36,7 +35,7 @@ describe('generateCommands', () => {
     }
   });
 
-  it('should generate all 7 expected command files', () => {
+  it('should generate all 6 expected command files', () => {
     const result = generateCommands(mockPreset());
     const filenames = result.map((f) => f.path.replace('.claude/commands/', ''));
     for (const expected of EXPECTED_COMMAND_FILES) {
@@ -44,11 +43,12 @@ describe('generateCommands', () => {
     }
   });
 
-  it('should not generate story.md or phased-plan.md (replaced by /task)', () => {
+  it('should not generate story.md, phased-plan.md, or implement.md', () => {
     const result = generateCommands(mockPreset());
     const filenames = result.map((f) => f.path.replace('.claude/commands/', ''));
     expect(filenames).not.toContain('story.md');
     expect(filenames).not.toContain('phased-plan.md');
+    expect(filenames).not.toContain('implement.md');
   });
 
   // --- commit.md ---
@@ -56,14 +56,14 @@ describe('generateCommands', () => {
     it('should contain Conventional Commit heading', () => {
       const result = generateCommands(mockPreset());
       const commit = result.find((f) => f.path.endsWith('commit.md'))!;
-      expect(commit.content).toContain('# /commit — Phase-Scoped Conventional Commit');
+      expect(commit.content).toContain('# /commit — Conventional Commit');
     });
 
-    it('should contain phase scope mappings table', () => {
+    it('should contain task type scope mappings', () => {
       const result = generateCommands(mockPreset());
       const commit = result.find((f) => f.path.endsWith('commit.md'))!;
-      expect(commit.content).toContain('`ui`');
-      expect(commit.content).toContain('`repository`');
+      expect(commit.content).toContain('`frontend`');
+      expect(commit.content).toContain('`backend`');
       expect(commit.content).toContain('`integration`');
     });
 
@@ -72,30 +72,12 @@ describe('generateCommands', () => {
       const commit = result.find((f) => f.path.endsWith('commit.md'))!;
       expect(commit.content).toContain('feat(ui): add TaskCard and TaskList components');
     });
-  });
 
-  // --- implement.md ---
-  describe('implement.md', () => {
-    it('should contain Phase Dispatcher heading', () => {
+    it('should reference tasks.json instead of phase-context.json', () => {
       const result = generateCommands(mockPreset());
-      const implement = result.find((f) => f.path.endsWith('implement.md'))!;
-      expect(implement.content).toContain('# /implement — Phase Dispatcher');
-    });
-
-    it('should contain agent file dispatch table', () => {
-      const result = generateCommands(mockPreset());
-      const implement = result.find((f) => f.path.endsWith('implement.md'))!;
-      expect(implement.content).toContain('`.claude/agents/frontend-phase-1.md`');
-      expect(implement.content).toContain('`.claude/agents/backend-phase-4.md`');
-      expect(implement.content).toContain('`.claude/agents/integration-phase-7.md`');
-    });
-
-    it('should contain phase context chaining instructions', () => {
-      const result = generateCommands(mockPreset());
-      const implement = result.find((f) => f.path.endsWith('implement.md'))!;
-      expect(implement.content).toContain('.phase-context.json');
-      expect(implement.content).toContain('completedPhases');
-      expect(implement.content).toContain('phaseOutputs');
+      const commit = result.find((f) => f.path.endsWith('commit.md'))!;
+      expect(commit.content).toContain('.claude/tasks/tasks.json');
+      expect(commit.content).not.toContain('.phase-context.json');
     });
   });
 
@@ -104,7 +86,7 @@ describe('generateCommands', () => {
     it('should contain Pull Request heading', () => {
       const result = generateCommands(mockPreset());
       const pr = result.find((f) => f.path.endsWith('pr.md'))!;
-      expect(pr.content).toContain('# /pr — Create Pull Request with Phase Breakdown');
+      expect(pr.content).toContain('# /pr — Create Pull Request');
     });
 
     it('should contain gh pr create instruction', () => {
@@ -113,10 +95,11 @@ describe('generateCommands', () => {
       expect(pr.content).toContain('gh pr create');
     });
 
-    it('should contain Phase Breakdown section', () => {
+    it('should contain Sessions Completed section instead of Phase Breakdown', () => {
       const result = generateCommands(mockPreset());
       const pr = result.find((f) => f.path.endsWith('pr.md'))!;
-      expect(pr.content).toContain('## Phase Breakdown');
+      expect(pr.content).toContain('## Sessions Completed');
+      expect(pr.content).not.toContain('## Phase Breakdown');
     });
   });
 
@@ -147,10 +130,10 @@ describe('generateCommands', () => {
 
   // --- progress.md ---
   describe('progress.md', () => {
-    it('should contain Visual Phase Progress heading', () => {
+    it('should contain Visual Task Progress heading', () => {
       const result = generateCommands(mockPreset());
       const progress = result.find((f) => f.path.endsWith('progress.md'))!;
-      expect(progress.content).toContain('# /progress — Visual Phase Progress');
+      expect(progress.content).toContain('# /progress — Visual Task Progress');
     });
 
     it('should contain ASCII progress bar example', () => {
@@ -162,9 +145,16 @@ describe('generateCommands', () => {
     it('should contain Next Action recommendations table', () => {
       const result = generateCommands(mockPreset());
       const progress = result.find((f) => f.path.endsWith('progress.md'))!;
-      expect(progress.content).toContain('/validate Phase {N}');
-      expect(progress.content).toContain('/implement Phase {N+1}');
+      expect(progress.content).toContain('/next');
+      expect(progress.content).toContain('/next batch');
       expect(progress.content).toContain('/retro');
+    });
+
+    it('should be session-based not phase-based', () => {
+      const result = generateCommands(mockPreset());
+      const progress = result.find((f) => f.path.endsWith('progress.md'))!;
+      expect(progress.content).toContain('Session');
+      expect(progress.content).not.toContain('Phase 1');
     });
   });
 
@@ -184,10 +174,11 @@ describe('generateCommands', () => {
       expect(retro.content).toContain('Suggestions');
     });
 
-    it('should contain Contract Drift analysis', () => {
+    it('should analyze by session not by phase', () => {
       const result = generateCommands(mockPreset());
       const retro = result.find((f) => f.path.endsWith('retro.md'))!;
-      expect(retro.content).toContain('Contract Drift');
+      expect(retro.content).toContain('Session Delivery');
+      expect(retro.content).not.toContain('Phase Delivery');
     });
   });
 });

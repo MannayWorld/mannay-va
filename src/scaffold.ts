@@ -10,8 +10,6 @@ import {
   generateScripts,
   updateGitignore,
   generateLaunchd,
-  generateAgents,
-  generatePhaseContext,
   generateLocalMd,
   generateDocs,
   resolveSelectedDocs,
@@ -55,10 +53,8 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     }
   }
 
-  // Always generate: agents, docs, phase-context, local-md, temp directories
-  files.push(...generateAgents(selectedDocs));
+  // Always generate: docs, local-md, temp directories
   files.push(...generateDocs(selectedDocs));
-  files.push(generatePhaseContext());
   files.push(generateLocalMd());
   files.push(...generateReviewCommand());
   files.push(...generateTasks());

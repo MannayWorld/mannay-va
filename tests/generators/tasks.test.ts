@@ -107,6 +107,12 @@ describe('generateTasks', () => {
       expect(next.content).toContain('.claude/agents/backend-architect.md');
     });
 
+    it('should load code docs before dispatching to agent', () => {
+      expect(next.content).toContain('.claude/docs/files/');
+      expect(next.content).toContain('gotchas');
+      expect(next.content).toContain('subtle_bugs');
+    });
+
     it('should not reference phase agents', () => {
       expect(next.content).not.toContain('frontend-phase-1');
       expect(next.content).not.toContain('backend-phase-4');

@@ -110,7 +110,21 @@ If validation fails, print the reason and suggest running \`/next\` to find an e
 
 Update the task's status to \`"in_progress"\` in \`tasks.json\`.
 
-#### Step 3: Dispatch to Agent
+#### Step 3: Load Existing Code Docs
+
+Before implementing, check if \`.claude/docs/files/\` contains any documentation for files related to this task.
+
+1. Read the task's \`description\` and \`done_when\` to identify which files/modules will likely be touched
+2. Scan \`.claude/docs/files/\` for matching JSON docs (e.g., if the task involves \`src/auth/\`, look for \`.claude/docs/files/src/auth/*.json\`)
+3. If docs exist, read them and extract:
+   - **gotchas** — things that look correct but aren't
+   - **subtle_bugs** — known edge cases
+   - **dependencies** — what this file depends on
+   - **intent** — why this file exists and its design rationale
+
+Pass this context to the agent in Step 4. If no docs exist, proceed without them — this step is a **best-effort optimization**, not a blocker.
+
+#### Step 4: Dispatch to Agent
 
 Based on the task's \`type\` field, dispatch to the appropriate agent:
 
@@ -120,9 +134,9 @@ Based on the task's \`type\` field, dispatch to the appropriate agent:
 | \`backend\` | \`.claude/agents/backend-architect.md\` |
 | *(any other)* | Use the task description directly, no agent |
 
-Implement the task following the agent's instructions and the task's description.
+Implement the task following the agent's instructions and the task's description. If Step 3 found code docs, include the extracted gotchas, subtle_bugs, and intent as context for the agent so it avoids known pitfalls.
 
-#### Step 4: Verify Done
+#### Step 5: Verify Done
 
 Check the \`done_when\` criteria. If all criteria are met:
 1. Set the task's status to \`"done"\` in \`tasks.json\`

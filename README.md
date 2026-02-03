@@ -1,19 +1,43 @@
 # create-claude-agency
 
-Scaffold the complete **Claude Code Dev Agency** setup for any project. One command generates 50+ files: CLAUDE.md, phase agents, slash commands, skills, compound learning scripts, memory structure, hooks, rules, launchd automation, and more.
+Scaffold the complete **Claude Code Dev Agency** setup for any project. One command generates 58+ files: CLAUDE.md, skill agents, 18 slash commands, compressed docs, compound learning scripts, memory system, hooks, rules, launchd automation, and more.
 
-Based on the [claude-dev-workflow](https://github.com/lgui30/claude-dev-workflow) 7-phase pipeline and the January 2026 best practices (Vercel AGENTS.md evals, Boris Cherny's lean configs, Ryan Carson's compound learning loop).
+Built on the best practices from [Vercel's AGENTS.md evals](https://vercel.com/blog/agents-md), [Boris Cherny's Claude Code tips](https://x.com/nicoritschel/status/1882176165076164942), and [Ryan Carson's compound learning loop](https://x.com/rlogancarson).
 
-## Supported Frameworks
+## How It Works
 
-| Framework | Preset Name | Skills Included |
-|-----------|-------------|-----------------|
-| Next.js (App Router) | `nextjs` | All 9 (full-stack: NestJS, Drizzle, TanStack Query, Zustand, MSW, etc.) |
-| React (Vite/CRA) | `react` | 5 (BFF, MSW, TanStack Query, Vitest, Zustand) |
-| React Native | `react-native` | 3 (MSW, Vitest, Zustand) |
-| Python (FastAPI/Django) | `python` | None yet (framework-specific TBD) |
-| Rust (Cargo) | `rust` | None yet (framework-specific TBD) |
-| C# / .NET | `csharp` | None yet (framework-specific TBD) |
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         create-claude-agency                        │
+│                                                                     │
+│   CLI (commander + inquirer)                                        │
+│     │                                                               │
+│     ├── parseCliArgs()           Parse flags                        │
+│     ├── detectFramework()        Auto-detect from project files     │
+│     ├── promptForOptions()       Interactive prompts (if needed)    │
+│     │                                                               │
+│     └── scaffold(options)        Orchestrator                       │
+│           │                                                         │
+│           ├── getPreset(name)          Load framework config        │
+│           ├── resolveSelectedDocs()    Pick docs for sub-choices    │
+│           │                                                         │
+│           ├── generateClaudeMd()       CLAUDE.md                    │
+│           ├── generateRules()          .claude/rules/               │
+│           ├── generateMemory()         Memory system + diagrams     │
+│           ├── generateCommands()       6 project commands           │
+│           ├── generateHooks()          .claude/settings.json        │
+│           ├── generateScripts()        Compound learning scripts    │
+│           ├── generateLaunchd()        macOS plists                 │
+│           ├── generateDocs()           .claude-docs/ (compressed)   │
+│           ├── generateLocalMd()        CLAUDE.local.md              │
+│           ├── generateReviewCommand()  /review + 2 reviewer agents  │
+│           ├── generateTasks()          Task system + /next + /batch │
+│           ├── generateSkills()         7 skill commands             │
+│           ├── generateSkillAgents()    4 skill agents               │
+│           ├── generateMetaCommands()   /add-skill + /compress-docs  │
+│           └── updateGitignore()        Append Claude entries        │
+└─────────────────────────────────────────────────────────────────────┘
+```
 
 ## Quick Start
 
@@ -26,11 +50,18 @@ npm install -g create-claude-agency
 create-claude-agency -p nextjs -n my-app -d ./my-app
 ```
 
+## Supported Frameworks
+
+| Framework | Preset | Compressed Docs |
+|-----------|--------|-----------------|
+| Next.js (App Router) | `nextjs` | Up to 8 (NestJS, Drizzle, TanStack Query, Zustand, MSW, etc.) |
+| React (Vite/CRA) | `react` | Up to 5 (BFF, MSW, TanStack Query, Vitest, Zustand) |
+
+Sub-choices during setup let you pick your state management (`zustand` / `none`), backend (`nestjs` / `none`), and ORM (`drizzle` / `none`). Only the docs you need are included.
+
 ## Usage
 
 ### Interactive Mode
-
-Run without a preset flag to get guided prompts:
 
 ```bash
 create-claude-agency
@@ -40,34 +71,30 @@ You'll be asked for:
 1. Target directory
 2. Project name
 3. Preset selection (auto-detect or manual)
-4. Feature toggles (hooks, compound scripts, launchd)
+4. Sub-choices (state management, backend, ORM)
+5. Feature toggles (hooks, compound scripts, launchd)
 
 ### Non-Interactive Mode
-
-Pass all options as flags:
 
 ```bash
 create-claude-agency \
   --preset nextjs \
   --name my-app \
   --dir ./my-app \
+  --state-management zustand \
+  --backend nestjs \
+  --orm drizzle \
   --launchd
 ```
 
 ### Auto-Detection
-
-Let the CLI detect your framework from project files:
 
 ```bash
 cd ./my-existing-project
 create-claude-agency --detect
 ```
 
-Detection priority: `Cargo.toml` (Rust) > `.csproj` (C#) > `pyproject.toml` (Python) > `package.json` (Next.js / React Native / React).
-
 ### Dry Run
-
-Preview what would be generated without writing files:
 
 ```bash
 create-claude-agency --preset nextjs --dry-run
@@ -77,10 +104,13 @@ create-claude-agency --preset nextjs --dry-run
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `-p, --preset <name>` | Framework preset (`nextjs`, `react`, `react-native`, `python`, `rust`, `csharp`) | _(interactive)_ |
+| `-p, --preset <name>` | Framework preset (`nextjs`, `react`) | _(interactive)_ |
 | `-n, --name <name>` | Project name | Directory basename |
 | `-d, --dir <path>` | Target directory | `.` |
 | `--detect` | Auto-detect framework from project files | `false` |
+| `--state-management <choice>` | State lib (`zustand`, `none`) | _(interactive)_ |
+| `--backend <choice>` | Backend framework (`nestjs`, `none`) | _(interactive)_ |
+| `--orm <choice>` | ORM (`drizzle`, `none`) | _(interactive)_ |
 | `--no-hooks` | Skip `.claude/settings.json` hooks | _(included)_ |
 | `--no-scripts` | Skip compound learning scripts | _(included)_ |
 | `--no-compound` | Skip compound scripts and launchd | _(included)_ |
@@ -90,69 +120,91 @@ create-claude-agency --preset nextjs --dry-run
 
 ## What It Generates
 
-A full scaffold for Next.js produces **57 files** across **14 directories**:
+A full scaffold for Next.js with all options produces **58 files** across **21 directories**:
 
 ```
 your-project/
-├── CLAUDE.md                              # Behavioral config (lean, <200 lines)
+├── CLAUDE.md                              # Behavioral config (<200 lines)
 ├── CLAUDE.local.md                        # Personal preferences (gitignored)
-├── .phase-context.json                    # Phase state chaining for 7-phase pipeline
 ├── .gitignore                             # Updated with Claude-specific entries
 │
 ├── .claude/
-│   ├── agents/                            # 7 phase-specific agents
-│   │   ├── frontend-phase-1.md            #   Presentational UI
-│   │   ├── frontend-phase-2.md            #   API Client & Mocks
-│   │   ├── frontend-phase-3.md            #   Smart Components & State
-│   │   ├── backend-phase-4.md             #   Repository Layer (TDD)
-│   │   ├── backend-phase-5.md             #   Service Layer (TDD)
-│   │   ├── backend-phase-6.md             #   Controller Layer (TDD)
-│   │   └── integration-phase-7.md         #   Full Stack Integration
+│   ├── agents/                            # 6 specialist agents
+│   │   ├── architect-reviewer.md          #   Senior architecture reviewer
+│   │   ├── code-reviewer.md              #   Senior code reviewer
+│   │   ├── frontend-developer.md          #   React/Tailwind/a11y specialist
+│   │   ├── backend-architect.md           #   API/DB/microservices specialist
+│   │   ├── file-documenter.md             #   Per-file JSON documentation
+│   │   └── test-writer.md                 #   Unit test generation
 │   │
-│   ├── commands/                          # 9 slash commands
-│   │   ├── commit.md                      #   Phase-scoped conventional commits
-│   │   ├── implement.md                   #   Phase dispatcher
-│   │   ├── phased-plan.md                 #   Generate 7-phase plan from story
-│   │   ├── pr.md                          #   PR with phase breakdown
+│   ├── commands/                          # 18 slash commands
+│   │   │
+│   │   │ # ── Project Commands (6) ──
+│   │   ├── commit.md                      #   Conventional commits
+│   │   ├── pr.md                          #   Pull request with session summary
 │   │   ├── prd.md                         #   Product Requirements Document
 │   │   ├── progress.md                    #   Visual ASCII progress bar
 │   │   ├── retro.md                       #   Git-based retrospective
-│   │   ├── story.md                       #   User story with BDD scenarios
-│   │   └── validate.md                    #   Quality gate (8 checks)
-│   │
-│   ├── skills/                            # Framework-specific skills (varies by preset)
-│   │   ├── bff-patterns.md
-│   │   ├── drizzle-repository.md
-│   │   ├── msw-mocking.md
-│   │   ├── nestjs-architecture.md
-│   │   ├── nextjs-patterns.md
-│   │   ├── tanstack-query.md
-│   │   ├── testcontainers.md
-│   │   ├── vitest-testing.md
-│   │   └── zustand-state.md
+│   │   ├── init-diagrams.md               #   Generate Mermaid architecture diagrams
+│   │   │
+│   │   │ # ── Skill Commands (7) ──
+│   │   ├── spec.md                        #   Product spec via collaborative interview
+│   │   ├── task.md                        #   Break specs into parallel sessions
+│   │   ├── test.md                        #   Auto-detect and run test pipeline
+│   │   ├── doc.md                         #   Per-file JSON documentation
+│   │   ├── summary.md                     #   Synthesize docs into HTML narrative
+│   │   ├── autopilot.md                   #   Full autonomous mode
+│   │   ├── browser.md                     #   Playwright browser automation
+│   │   │
+│   │   │ # ── Task Commands (2) ──
+│   │   ├── next.md                        #   Task navigator + agent dispatch
+│   │   ├── batch.md                       #   Parallel session executor
+│   │   │
+│   │   │ # ── Meta Commands (2) ──
+│   │   ├── add-skill.md                   #   Add new skills dynamically
+│   │   ├── compress-docs.md               #   Compress docs to agent format
+│   │   │
+│   │   │ # ── Review (1) ──
+│   │   └── review.md                      #   Multi-agent P0-P2 code review
 │   │
 │   ├── rules/                             # Path-scoped absolute rules
 │   │   ├── api-security.md                #   OWASP rules for API files
 │   │   └── frontend-patterns.md           #   React/Next.js patterns
 │   │
-│   ├── memory/                            # Persistent context files
+│   ├── memory/                            # Persistent context across sessions
 │   │   ├── summaries.md                   #   Session summaries
 │   │   ├── decisions.md                   #   Architecture decisions (ADR format)
-│   │   ├── tasks.json                     #   Feature tracking with passes: true/false
-│   │   ├── session-log.txt                #   Hook-generated session log
+│   │   ├── tasks.json                     #   Feature tracking
+│   │   ├── session-log.txt                #   Append-only session log
 │   │   └── diagrams/                      #   Mermaid architecture diagrams
-│   │       ├── auth-flow.md
-│   │       ├── navigation-flow.md
-│   │       └── data-fetching-flow.md
+│   │       └── .gitkeep
 │   │
-│   ├── settings.json                      # Hooks (pre/post tool, stop, notification)
-│   ├── temp/                              # Sub-agent reports
-│   └── logs/                              # Automation logs
+│   ├── tasks/
+│   │   └── tasks.json                     #   Session/task graph for /next and /batch
+│   │
+│   ├── specs/                             #   Product specs from /spec
+│   ├── docs/files/                        #   Per-file JSON docs from /doc
+│   ├── summaries/                         #   HTML narratives from /summary
+│   ├── plans/                             #   Implementation plans
+│   ├── reviews/                           #   Review reports from /review
+│   ├── settings.json                      #   Hooks (pre/post tool, notification)
+│   ├── temp/                              #   Sub-agent reports
+│   └── logs/                              #   Automation logs
+│
+├── .claude-docs/                          # Compressed framework docs (~8KB each)
+│   ├── nextjs-patterns.md
+│   ├── zustand-state.md
+│   ├── nestjs-architecture.md
+│   ├── drizzle-repository.md
+│   ├── msw-mocking.md
+│   ├── vitest-testing.md
+│   ├── tanstack-query.md
+│   └── testcontainers.md
 │
 ├── scripts/
 │   ├── compound/
-│   │   ├── daily-review.sh                # Nightly 10:30 PM — extract learnings
-│   │   └── auto-compound.sh               # Nightly 11:00 PM — implement next priority
+│   │   ├── daily-review.sh                # Nightly — extract learnings
+│   │   └── auto-compound.sh               # Nightly — implement next priority
 │   └── hooks/
 │       └── post-commit.sh                 # Auto-update docs/memory/diagrams
 │
@@ -164,87 +216,164 @@ your-project/
 └── reports/                               # Prioritized reports for compound loop
 ```
 
-## How It Works
+## The Workflow
 
-### Architecture
+The generated commands form a complete development pipeline. There are two tracks:
 
-```
-CLI (commander + inquirer)
-  │
-  ├── parseCliArgs()          Parse flags
-  ├── detectFramework()       Auto-detect from project files
-  ├── promptForOptions()      Interactive prompts (if needed)
-  │
-  └── scaffold(options)       Orchestrator
-        │
-        ├── getPreset(name)   Load base + framework overrides
-        │
-        ├── generateClaudeMd()       CLAUDE.md with all PRD sections
-        ├── generateRules()          Path-scoped .claude/rules/
-        ├── generateMemory()         Memory files + Mermaid diagrams
-        ├── generateCommands()       9 slash commands
-        ├── generateHooks()          .claude/settings.json
-        ├── generateScripts()        Compound learning scripts
-        ├── generateLaunchd()        macOS plists
-        ├── generateAgents()         7 phase agents
-        ├── generateSkills(preset)   Framework-filtered skills
-        ├── generatePhaseContext()   .phase-context.json
-        ├── generateLocalMd()        CLAUDE.local.md
-        └── updateGitignore()        Append Claude entries
-```
-
-### Preset System
-
-Each framework has a **preset** that extends the base configuration:
+### Track 1: Full Pipeline (for new features)
 
 ```
-Base Preset (common standards, anti-patterns, protocols)
-  ├── nextjs   (pnpm, App Router, Server Components, 2 rule files)
-  ├── react    (npm, Vite SPA, React Router)
-  ├── react-native (npm, Expo, mobile patterns)
-  ├── python   (pip, pytest, PEP 8)
-  ├── rust     (cargo, clippy, Result patterns)
-  └── csharp   (dotnet, xUnit, LINQ)
+┌─────────┐    ┌─────────┐    ┌──────────────────┐    ┌───────────┐
+│  /prd    │───>│  /spec   │───>│      /task        │───>│   /next   │
+│  Define  │    │  Detail  │    │  Break into       │    │  Pick &   │
+│  PRD     │    │  spec    │    │  parallel sessions │    │  implement│
+└─────────┘    └─────────┘    └──────────────────┘    └─────┬─────┘
+                                                            │
+                                 ┌──────────────────────────┘
+                                 │
+                    ┌────────────v────────────┐
+                    │  Per-task loop:          │
+                    │                          │
+                    │  /next S1-T3             │
+                    │    │                     │
+                    │    ├── Dispatch to agent  │
+                    │    │   (frontend-dev or   │
+                    │    │    backend-architect) │
+                    │    ├── Implement          │
+                    │    ├── Verify done_when   │
+                    │    └── /commit            │
+                    │                          │
+                    │  /next  (pick next task) │
+                    └────────────┬─────────────┘
+                                 │
+                    ┌────────────v────────────┐
+                    │  When all tasks done:    │
+                    │                          │
+                    │  /review → /pr → /retro  │
+                    └─────────────────────────┘
 ```
 
-Presets customize: language, package manager, commands, architecture, coding standards, anti-patterns, rule files, and test framework. The base preset provides memory protocol, documentation protocol, and agent-friendly code guidelines that all frameworks inherit.
-
-### What Changes Per Framework
-
-| Feature | Next.js | Python | Rust | C# |
-|---------|---------|--------|------|-----|
-| Package manager | `pnpm` | `pip` | `cargo` | `dotnet` |
-| Test command | `pnpm test` | `pytest` | `cargo test` | `dotnet test` |
-| Formatter in hooks | Prettier | Black | rustfmt | dotnet format |
-| Protected paths | `node_modules/` | `__pycache__/`, `.venv/` | `target/` | `bin/`, `obj/` |
-| Skills | 9 | 0 (TBD) | 0 (TBD) | 0 (TBD) |
-| Rule files | 2 (api-security, frontend-patterns) | 1 (api-security) | 1 (rust-patterns) | 1 (api-security) |
-
-### The 7-Phase Pipeline
-
-The generated agents, commands, and phase context enable a structured development workflow:
+### Track 2: Parallel Execution (for speed)
 
 ```
-Phase 1: UI Components        → /implement Phase 1 → /validate → /commit
-Phase 2: API Client & Mocks   → /implement Phase 2 → /validate → /commit
-Phase 3: State & Pages        → /implement Phase 3 → /validate → /commit
-Phase 4: Repository (TDD)     → /implement Phase 4 → /validate → /commit
-Phase 5: Service (TDD)        → /implement Phase 5 → /validate → /commit
-Phase 6: Controller (TDD)     → /implement Phase 6 → /validate → /commit
-Phase 7: Integration           → /implement Phase 7 → /validate → /commit → /pr
+/task breaks spec into independent sessions:
+
+  Session S1: User Management  ──┐
+  Session S2: Notifications    ──┼──> /next batch ──> parallel sub-agents
+  Session S3: Settings         ──┘
+
+Each session runs in its own Claude instance (via git worktrees).
+Tasks within a session respect dependency order.
+Sessions run in parallel when they have no cross-dependencies.
 ```
 
-Typical workflow:
-1. `/prd My Feature` — Generate a Product Requirements Document
-2. `/story US-001 User can do X` — Create a user story with BDD scenarios
-3. `/phased-plan US-001` — Map story to 7-phase plan
-4. `/implement Phase 1` through `/implement Phase 7` — Build each phase
-5. `/validate Phase N` — Quality gate after each phase
-6. `/commit` — Phase-scoped conventional commit
-7. `/pr` — Pull request with full phase breakdown
-8. `/retro` — Git-based retrospective, compound learnings
+### Track 3: Full Autonomous Mode
 
-### Compound Learning Loop
+```
+/autopilot — runs the entire pipeline unattended:
+
+  /spec → /task → /next (loop) → /review → /doc all → /summary
+```
+
+### All 18 Commands at a Glance
+
+| Command | Purpose |
+|---------|---------|
+| **Project** | |
+| `/prd` | Generate Product Requirements Document |
+| `/commit` | Conventional commit scoped to current task |
+| `/pr` | Pull request with session summary |
+| `/progress` | Visual ASCII progress bar (sessions/tasks) |
+| `/retro` | Git-based retrospective with patterns analysis |
+| `/init-diagrams` | Generate Mermaid architecture diagrams from code |
+| **Skills** | |
+| `/spec` | Product spec via collaborative interview + web research |
+| `/task` | Break specs into parallelizable sessions/tasks |
+| `/test` | Auto-detect test framework, run pipeline, write tests |
+| `/doc` | Per-file JSON documentation (intent, gotchas, bugs) |
+| `/summary` | Synthesize per-file docs into HTML narrative |
+| `/autopilot` | Full autonomous mode (entire pipeline unattended) |
+| `/browser` | Playwright browser automation (test/screenshot/crawl) |
+| **Tasks** | |
+| `/next` | Task navigator — show, implement, or browse sessions |
+| `/batch` | Parallel session executor with auto-scaling |
+| **Meta** | |
+| `/add-skill` | Add new knowledge or workflow skills dynamically |
+| `/compress-docs` | Compress docs into ~8KB agent-optimized format |
+| **Review** | |
+| `/review` | Multi-agent P0-P2 code review with wave-based fixes |
+
+### Agent Dispatch
+
+When `/next` implements a task, it dispatches to the right specialist agent based on the task's `type` field:
+
+```
+┌──────────────────────────────────────────────────┐
+│  /next S1-T3                                     │
+│                                                  │
+│  Task type: "frontend"                           │
+│    └──> .claude/agents/frontend-developer.md     │
+│                                                  │
+│  Task type: "backend"                            │
+│    └──> .claude/agents/backend-architect.md       │
+│                                                  │
+│  Task type: other                                │
+│    └──> Uses task description directly            │
+│                                                  │
+│  /review dispatches to both reviewers:           │
+│    └──> architect-reviewer.md + code-reviewer.md │
+└──────────────────────────────────────────────────┘
+```
+
+## Memory System
+
+Claude maintains persistent context across sessions through the memory system:
+
+```
+.claude/memory/
+├── summaries.md          Session summaries (append after each chunk)
+├── decisions.md          Architecture decisions in ADR format
+├── tasks.json            Feature tracking with pass/fail
+├── session-log.txt       Append-only timestamped log
+└── diagrams/             Mermaid flowcharts (auto-maintained)
+    ├── auth-flow.md      Created by /init-diagrams or during work
+    └── data-flow.md      Updated when related code changes
+```
+
+**How it works:**
+1. Claude reads `summaries.md` and `decisions.md` at session start (knows history)
+2. Claude reads `diagrams/` to understand system architecture visually
+3. During work, Claude updates task state in `.claude/tasks/tasks.json`
+4. At session end, Claude appends to summaries and session-log
+5. When code changes affect documented flows, Claude updates the relevant diagram
+
+The `CLAUDE.md` Memory Protocol section instructs Claude to maintain these files automatically.
+
+## Compressed Docs (.claude-docs/)
+
+Framework documentation is compressed into ~8KB pipe-delimited files following the [Vercel AGENTS.md format](https://vercel.com/blog/agents-md). This format achieved **100% pass rate** in Vercel's evals (vs 53% for skill-based approaches).
+
+```
+.claude-docs/
+├── nextjs-patterns.md        # Next.js App Router, Server Components, etc.
+├── zustand-state.md          # Zustand store patterns
+├── nestjs-architecture.md    # NestJS modules, controllers, providers
+├── drizzle-repository.md     # Drizzle ORM repository pattern
+├── msw-mocking.md            # MSW handlers for testing
+├── vitest-testing.md         # Vitest patterns and utilities
+├── tanstack-query.md         # TanStack Query hooks and caching
+└── testcontainers.md         # Testcontainers for integration tests
+```
+
+CLAUDE.md references these via a docs index:
+```
+|root: ./.claude-docs
+|nextjs-patterns.md,zustand-state.md,nestjs-architecture.md,...
+```
+
+Use `/add-skill --docs <url>` to add new compressed docs, or `/compress-docs` to compress any documentation source.
+
+## Compound Learning Loop
 
 The generated scripts enable a nightly automation cycle:
 
@@ -259,11 +388,25 @@ The agent gets smarter every night because it reads its own updated CLAUDE.md be
 
 `scripts/hooks/post-commit.sh` spawns a background Claude agent on every commit to:
 - Update docs affected by changed files
-- Update `.claude/memory/summaries.md`
-- Update Mermaid diagrams if auth/routing/data-fetching code changed
-- Update CHANGELOG.md if user-facing changes
+- Append to `.claude/memory/summaries.md`
+- Update Mermaid diagrams if relevant code changed
+- Update CHANGELOG.md for user-facing changes
 
 Install it: `cp scripts/hooks/post-commit.sh .git/hooks/post-commit`
+
+## Preset System
+
+Each framework extends the base configuration:
+
+```
+Base Preset (common standards, anti-patterns, protocols)
+  ├── nextjs   (pnpm, App Router, Server Components, 2 rule files)
+  └── react    (npm, Vite SPA, React Router)
+```
+
+Presets customize: language, package manager, commands, architecture, coding standards, anti-patterns, rule files, and test framework. The base preset provides memory protocol, documentation protocol, diagram maintenance, and agent-friendly code guidelines that all frameworks inherit.
+
+Sub-choices (state management, backend, ORM) determine which compressed docs are included in `.claude-docs/`.
 
 ## Development
 
@@ -271,7 +414,7 @@ Install it: `cp scripts/hooks/post-commit.sh .git/hooks/post-commit`
 # Install dependencies
 npm install
 
-# Run tests (328 tests across 25 files)
+# Run tests (370 tests across 25 files)
 npm test
 
 # Watch mode
@@ -299,35 +442,45 @@ src/
 │   ├── types.ts          # Shared types (Preset, ScaffoldOptions, etc.)
 │   ├── base.ts           # Base preset with common standards
 │   ├── index.ts          # Preset registry
-│   ├── nextjs.ts
-│   ├── react.ts
-│   ├── react-native.ts
-│   ├── python.ts
-│   ├── rust.ts
-│   └── csharp.ts
+│   ├── nextjs.ts         # Next.js App Router preset
+│   └── react.ts          # React (Vite/CRA) preset
 └── generators/
     ├── index.ts           # Barrel exports
-    ├── agents.ts          # 7 phase agents (from claude-dev-workflow repo)
-    ├── commands.ts        # 9 slash commands (from claude-dev-workflow repo)
-    ├── skills.ts          # 9 skills, filtered by preset (from claude-dev-workflow repo)
-    ├── claude-md.ts       # CLAUDE.md with all PRD sections
-    ├── hooks.ts           # .claude/settings.json with language-specific hooks
-    ├── memory.ts          # Memory files + Mermaid diagram templates
-    ├── scripts.ts         # Compound learning + post-commit scripts
-    ├── rules.ts           # Path-scoped rule files from preset
-    ├── launchd.ts         # macOS plist files
+    ├── claude-md.ts       # CLAUDE.md with all sections
+    ├── commands.ts        # 6 project commands
+    ├── docs.ts            # Compressed docs for .claude-docs/
+    ├── docs-mapping.ts    # Sub-choice → doc resolution
     ├── gitignore.ts       # .gitignore updates
-    ├── phase-context.ts   # .phase-context.json template
-    └── local-md.ts        # CLAUDE.local.md template
+    ├── hooks.ts           # .claude/settings.json with hooks
+    ├── launchd.ts         # macOS plist files
+    ├── local-md.ts        # CLAUDE.local.md template
+    ├── memory.ts          # Memory files + diagrams directory
+    ├── meta-commands.ts   # /add-skill + /compress-docs
+    ├── review-command.ts  # /review + 2 reviewer agents
+    ├── rules.ts           # Path-scoped rule files from preset
+    ├── scripts.ts         # Compound learning + post-commit scripts
+    ├── skill-agents.ts    # 4 skill agents
+    ├── skills.ts          # 7 skill commands
+    └── tasks.ts           # Task system + /next + /batch
 ```
+
+## Design Decisions
+
+**Session-based over phase-based.** We removed the original 7-phase sequential pipeline in favor of session-based parallel execution. This aligns with how Boris Cherny (Claude Code creator) actually works — running 5+ Claudes in parallel via git worktrees, not sequentially through phases. Vercel's evals confirmed flat structures outperform complex hierarchies.
+
+**Compressed docs over skill files.** Vercel's AGENTS.md evals showed 100% pass rate with embedded compressed docs vs 53% with separate skill files. All framework knowledge lives in `.claude-docs/` as ~8KB pipe-delimited indexes that Claude reads as passive context.
+
+**Skill agents over phase agents.** Instead of 7 layer-specific phase agents (UI → API Client → State → Repository → Service → Controller → Integration), we use 4 role-based skill agents (frontend-developer, backend-architect, file-documenter, test-writer) + 2 reviewer agents. Tasks are grouped by feature (vertical slices), not by layer.
+
+**Dynamic skill system.** `/add-skill` and `/compress-docs` let users extend the system without modifying generated files. New knowledge is compressed into `.claude-docs/` and indexed in CLAUDE.md automatically.
 
 ## References
 
-- [claude-dev-workflow](https://github.com/lgui30/claude-dev-workflow) — 7-phase pipeline, agents, commands, skills
-- [Vercel AGENTS.md evals](https://vercel.com/blog/agents-md) (Jan 27, 2026) — Passive context beats skills (100% vs 53-79%)
-- [Boris Cherny](https://x.com/bcherny) — "Just talk to it", lean configs, absolute rules
+- [Vercel AGENTS.md evals](https://vercel.com/blog/agents-md) — Passive context beats skills (100% vs 53%)
+- [Boris Cherny's Claude Code tips](https://x.com/nicoritschel/status/1882176165076164942) — Parallel worktrees, Plan Mode, lean configs
 - [Ryan Carson](https://x.com/rlogancarson) — Compound learning loop, autonomous overnight building
 - [Compound Engineering](https://github.com/kieranklaassen/compound-engineering) — Nightly review + auto-compound pattern
+- [Anthropic Claude Code docs](https://docs.anthropic.com/en/docs/claude-code) — Official best practices
 
 ## License
 

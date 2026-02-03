@@ -21,7 +21,7 @@ const BASE_ANTI_PATTERNS = [
 const MEMORY_PROTOCOL = `## Memory Protocol
 - After each feature chunk → append summary to \`.claude/memory/summaries.md\`
 - Update \`.claude/memory/tasks.json\` with passes: true/false
-- End each phase with "summarize for next phase"
+- End each session with "summarize for next session"
 - For complex flows → update Mermaid in \`.claude/memory/diagrams/[name]-flow.md\``;
 
 const DOC_PROTOCOL = `## Documentation Protocol (IMPORTANT)

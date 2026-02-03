@@ -538,7 +538,7 @@ async countByStatus() {
 
 ## Overview
 
-MSW intercepts network requests at the service worker level (browser) or using node interceptors (tests). We use it to mock API responses during frontend development (Phases 1\u20133) before the real backend exists, and in tests to control API behavior.
+MSW intercepts network requests at the service worker level (browser) or using node interceptors (tests). We use it to mock API responses during frontend development before the real backend exists, and in tests to control API behavior.
 
 ## File Structure
 

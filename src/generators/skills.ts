@@ -157,7 +157,6 @@ Write to \`.claude/tasks/tasks.json\`:
           "type": "frontend",
           "depends_on": [],
           "assigned_agent": null,
-          "phase": null,
           "done_when": "Verifiable criteria",
           "output": null
         }

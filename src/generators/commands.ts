@@ -198,133 +198,6 @@ Next steps:
 \`\`\`
 `;
 
-  // --- phased-plan.md ---
-  const phasedPlanContent = `# /phased-plan — Generate 7-Phase Implementation Plan
-
-## Arguments
-
-- \`$ARGUMENTS\` — Story ID to plan (e.g., "US-001")
-
-## Instructions
-
-You are generating a **7-phase implementation plan** that maps a user story to the structured development workflow.
-
-**Story input:** $ARGUMENTS
-
-### Step 1: Read the Story
-
-Find and read the user story at \`docs/stories/{story-ID}.md\`. If it doesn't exist, tell the user to run \`/story\` first. Also read the referenced PRD for full context.
-
-### Step 2: Map to 7 Phases
-
-Generate a plan at \`docs/plans/PLAN-{story-ID}.md\` that maps the story's BDD scenarios to concrete deliverables across all 7 phases:
-
-\`\`\`markdown
-# Implementation Plan: {Story ID} — {Story Title}
-
-## Source Story
-- Story: docs/stories/{story-ID}.md
-- PRD: {PRD path}
-
-## Phase 1: Presentational UI
-**Agent:** frontend-phase-1
-**Goal:** Build pure UI components with no business logic
-
-### Deliverables
-- [ ] \`apps/web/src/components/{ComponentName}.tsx\` — {description}
-- [ ] \`apps/web/src/components/__tests__/{ComponentName}.test.tsx\`
-
-### BDD Mapping
-- Scenario "{name}" → renders {component} with {props}
-
----
-
-## Phase 2: API Client & Mocks
-**Agent:** frontend-phase-2
-**Goal:** Create API hooks and MSW mock handlers
-
-### Deliverables
-- [ ] \`apps/web/src/lib/api/{resource}.ts\` — TanStack Query hooks
-- [ ] \`apps/web/src/mocks/handlers/{resource}.ts\` — MSW handlers
-- [ ] \`libs/shared/src/types/{resource}.ts\` — Shared response types
-
-### API Contract
-| Method | Endpoint | Request | Response |
-|--------|----------|---------|----------|
-| GET    | /api/... | —       | {...}    |
-
----
-
-## Phase 3: Smart Components & State
-**Agent:** frontend-phase-3
-**Goal:** Wire UI to state and API hooks
-
-### Deliverables
-- [ ] \`apps/web/src/stores/{store}.ts\` — Zustand store
-- [ ] \`apps/web/src/app/{route}/page.tsx\` — Page component
-- [ ] Integration tests for user flows
-
----
-
-## Phase 4: Repository Layer (TDD)
-**Agent:** backend-phase-4
-**Goal:** Build data access with tests first
-
-### Deliverables
-- [ ] \`apps/api/src/modules/{module}/domain/{entity}.ts\`
-- [ ] \`apps/api/src/modules/{module}/{module}.repository.ts\`
-- [ ] \`apps/api/src/modules/{module}/{module}.repository.spec.ts\`
-
-### Database Schema
-Tables and columns needed for this feature.
-
----
-
-## Phase 5: Service Layer (TDD)
-**Agent:** backend-phase-5
-**Goal:** Implement business logic with mocked repos
-
-### Deliverables
-- [ ] \`apps/api/src/modules/{module}/{module}.service.ts\`
-- [ ] \`apps/api/src/modules/{module}/{module}.service.spec.ts\`
-
-### Business Rules
-Logic and validation rules derived from BDD scenarios.
-
----
-
-## Phase 6: Controller Layer (TDD)
-**Agent:** backend-phase-6
-**Goal:** Thin controllers with E2E tests
-
-### Deliverables
-- [ ] \`apps/api/src/modules/{module}/{module}.controller.ts\`
-- [ ] \`apps/api/src/modules/{module}/{module}.module.ts\`
-- [ ] \`apps/api/src/modules/{module}/{module}.e2e.spec.ts\`
-
----
-
-## Phase 7: Integration
-**Agent:** integration-phase-7
-**Goal:** Connect frontend to real backend, verify E2E
-
-### Deliverables
-- [ ] Remove/disable MSW mocks for this feature
-- [ ] Configure real API endpoint
-- [ ] E2E smoke test passing
-
-### Verification
-- [ ] All BDD scenarios pass as integration tests
-- [ ] No MSW handlers active for production paths
-\`\`\`
-
-### Step 3: Output
-
-1. Write the plan to \`docs/plans/PLAN-{story-ID}.md\`
-2. Print a summary: story ID, deliverable count per phase, and file path
-3. Remind the user to run \`/implement Phase 1\` to start building
-`;
-
   // --- pr.md ---
   const prContent = `# /pr — Create Pull Request with Phase Breakdown
 
@@ -480,7 +353,7 @@ What are we explicitly NOT building in this iteration?
 
 1. Write the PRD to \`docs/PRD-{name}.md\`
 2. Print a summary: the project name, feature count, and file path
-3. Remind the user to run \`/story\` next to break the PRD into user stories
+3. Remind the user to run \`/spec\` next to create a detailed product spec, or \`/task\` to break the PRD into implementable sessions
 `;
 
   // --- progress.md ---
@@ -706,77 +579,6 @@ Write the report to \`docs/retros/RETRO-{story-ID}.md\` (create the \`docs/retro
 Print the report to the terminal and confirm the file path.
 `;
 
-  // --- story.md ---
-  const storyContent = `# /story — Generate User Story with BDD Scenarios
-
-## Arguments
-
-- \`$ARGUMENTS\` — Story ID and title (e.g., "US-001 User can create a new task")
-
-## Instructions
-
-You are generating a **User Story** with BDD (Behavior-Driven Development) scenarios.
-
-**Story input:** $ARGUMENTS
-
-### Step 1: Parse Input
-
-Extract the **story ID** (e.g., \`US-001\`) and the **story title** from the arguments. If no ID is provided, ask the user for one.
-
-### Step 2: Find the PRD
-
-Look for PRD files in \`docs/PRD-*.md\`. If multiple exist, ask the user which PRD this story belongs to. Read the PRD to understand the project context, features, and constraints.
-
-### Step 3: Generate the User Story
-
-Create the story file at \`docs/stories/{story-ID}.md\` with this structure:
-
-\`\`\`markdown
-# {Story ID}: {Story Title}
-
-## User Story
-As a [type of user],
-I want [action/goal],
-So that [benefit/value].
-
-## BDD Scenarios
-
-### Scenario 1: {Happy path name}
-**Given** [precondition]
-**When** [action taken]
-**Then** [expected outcome]
-**And** [additional outcome if needed]
-
-### Scenario 2: {Alternative path name}
-**Given** [precondition]
-**When** [action taken]
-**Then** [expected outcome]
-
-### Scenario 3: {Error/edge case name}
-**Given** [precondition]
-**When** [action taken]
-**Then** [expected error handling]
-
-## Acceptance Criteria
-- [ ] {Criterion 1 — derived from scenarios}
-- [ ] {Criterion 2}
-- [ ] {Criterion 3}
-
-## Technical Notes
-Any implementation hints, API endpoints needed, data models involved, or dependencies on other stories.
-
-## Dependencies
-- PRD: {link to PRD file}
-- Blocked by: {other story IDs, if any}
-\`\`\`
-
-### Step 4: Output
-
-1. Write the story to \`docs/stories/{story-ID}.md\`
-2. Print a summary: story ID, title, number of BDD scenarios, and file path
-3. Remind the user to run \`/phased-plan\` next to create an implementation plan for this story
-`;
-
   // --- init-diagrams.md ---
   const initDiagramsContent = `# /init-diagrams — Analyze Codebase and Generate Architecture Diagrams
 
@@ -864,11 +666,9 @@ To regenerate from scratch, run /init-diagrams again.
     { path: '.claude/commands/commit.md', content: commitContent },
     { path: '.claude/commands/implement.md', content: implementContent },
     { path: '.claude/commands/init-diagrams.md', content: initDiagramsContent },
-    { path: '.claude/commands/phased-plan.md', content: phasedPlanContent },
     { path: '.claude/commands/pr.md', content: prContent },
     { path: '.claude/commands/prd.md', content: prdContent },
     { path: '.claude/commands/progress.md', content: progressContent },
     { path: '.claude/commands/retro.md', content: retroContent },
-    { path: '.claude/commands/story.md', content: storyContent },
   ];
 }

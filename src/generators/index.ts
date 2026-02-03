@@ -14,3 +14,6 @@ export { resolveSelectedDocs } from './docs-mapping.js';
 export type { DocName } from './docs-mapping.js';
 export { generateReviewCommand } from './review-command.js';
 export { generateTasks } from './tasks.js';
+export { generateSkills } from './skills.js';
+export { generateSkillAgents } from './skill-agents.js';
+export { generateMetaCommands } from './meta-commands.js';

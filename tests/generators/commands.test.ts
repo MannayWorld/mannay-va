@@ -17,18 +17,16 @@ const EXPECTED_COMMAND_FILES = [
   'commit.md',
   'implement.md',
   'init-diagrams.md',
-  'phased-plan.md',
   'pr.md',
   'prd.md',
   'progress.md',
   'retro.md',
-  'story.md',
 ];
 
 describe('generateCommands', () => {
-  it('should return exactly 9 command files', () => {
+  it('should return exactly 7 command files', () => {
     const result = generateCommands(mockPreset());
-    expect(result).toHaveLength(9);
+    expect(result).toHaveLength(7);
   });
 
   it('should have all paths under .claude/commands/', () => {
@@ -38,12 +36,19 @@ describe('generateCommands', () => {
     }
   });
 
-  it('should generate all 9 expected command files', () => {
+  it('should generate all 7 expected command files', () => {
     const result = generateCommands(mockPreset());
     const filenames = result.map((f) => f.path.replace('.claude/commands/', ''));
     for (const expected of EXPECTED_COMMAND_FILES) {
       expect(filenames).toContain(expected);
     }
+  });
+
+  it('should not generate story.md or phased-plan.md (replaced by /task)', () => {
+    const result = generateCommands(mockPreset());
+    const filenames = result.map((f) => f.path.replace('.claude/commands/', ''));
+    expect(filenames).not.toContain('story.md');
+    expect(filenames).not.toContain('phased-plan.md');
   });
 
   // --- commit.md ---
@@ -94,23 +99,6 @@ describe('generateCommands', () => {
     });
   });
 
-  // --- phased-plan.md ---
-  describe('phased-plan.md', () => {
-    it('should contain 7-Phase Implementation Plan heading', () => {
-      const result = generateCommands(mockPreset());
-      const plan = result.find((f) => f.path.endsWith('phased-plan.md'))!;
-      expect(plan.content).toContain('# /phased-plan — Generate 7-Phase Implementation Plan');
-    });
-
-    it('should contain all 7 phase sections', () => {
-      const result = generateCommands(mockPreset());
-      const plan = result.find((f) => f.path.endsWith('phased-plan.md'))!;
-      expect(plan.content).toContain('## Phase 1: Presentational UI');
-      expect(plan.content).toContain('## Phase 4: Repository Layer (TDD)');
-      expect(plan.content).toContain('## Phase 7: Integration');
-    });
-  });
-
   // --- pr.md ---
   describe('pr.md', () => {
     it('should contain Pull Request heading', () => {
@@ -149,10 +137,11 @@ describe('generateCommands', () => {
       expect(prd.content).toContain('## Out of Scope');
     });
 
-    it('should remind user to run /story next', () => {
+    it('should remind user to run /spec or /task next', () => {
       const result = generateCommands(mockPreset());
       const prd = result.find((f) => f.path.endsWith('prd.md'))!;
-      expect(prd.content).toContain('/story');
+      expect(prd.content).toContain('/spec');
+      expect(prd.content).toContain('/task');
     });
   });
 
@@ -199,29 +188,6 @@ describe('generateCommands', () => {
       const result = generateCommands(mockPreset());
       const retro = result.find((f) => f.path.endsWith('retro.md'))!;
       expect(retro.content).toContain('Contract Drift');
-    });
-  });
-
-  // --- story.md ---
-  describe('story.md', () => {
-    it('should contain User Story with BDD Scenarios heading', () => {
-      const result = generateCommands(mockPreset());
-      const story = result.find((f) => f.path.endsWith('story.md'))!;
-      expect(story.content).toContain('# /story — Generate User Story with BDD Scenarios');
-    });
-
-    it('should contain BDD scenario template structure', () => {
-      const result = generateCommands(mockPreset());
-      const story = result.find((f) => f.path.endsWith('story.md'))!;
-      expect(story.content).toContain('**Given**');
-      expect(story.content).toContain('**When**');
-      expect(story.content).toContain('**Then**');
-    });
-
-    it('should remind user to run /phased-plan next', () => {
-      const result = generateCommands(mockPreset());
-      const story = result.find((f) => f.path.endsWith('story.md'))!;
-      expect(story.content).toContain('/phased-plan');
     });
   });
 });

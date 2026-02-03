@@ -17,6 +17,9 @@ import {
   resolveSelectedDocs,
   generateReviewCommand,
   generateTasks,
+  generateSkills,
+  generateSkillAgents,
+  generateMetaCommands,
 } from './generators/index.js';
 import type { ScaffoldOptions, ScaffoldResult, GeneratedFile } from './presets/types.js';
 
@@ -59,9 +62,16 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   files.push(generateLocalMd());
   files.push(...generateReviewCommand());
   files.push(...generateTasks());
+  files.push(...generateSkills());
+  files.push(...generateSkillAgents());
+  files.push(...generateMetaCommands());
   files.push({ path: '.claude/temp/.gitkeep', content: '# Sub-agent reports directory\n' });
   files.push({ path: '.claude/logs/.gitkeep', content: '# Log files directory\n' });
   files.push({ path: 'reports/.gitkeep', content: '# Prioritized reports for compound loop\n' });
+  files.push({ path: '.claude/specs/.gitkeep', content: '# Product specifications directory\n' });
+  files.push({ path: '.claude/docs/files/.gitkeep', content: '# Per-file JSON documentation\n' });
+  files.push({ path: '.claude/summaries/.gitkeep', content: '# HTML documentation summaries\n' });
+  files.push({ path: '.claude/plans/.gitkeep', content: '# Implementation plans directory\n' });
 
   // Always generate .gitignore update
   let existingGitignore = '';

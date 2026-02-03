@@ -2,6 +2,9 @@ const CLAUDE_GITIGNORE_ENTRIES = [
   'CLAUDE.local.md',
   '.claude/settings.local.json',
   '.claude/temp/',
+  '.claude/plans/',
+  '.claude/summaries/*.html',
+  '.claude/otto/',
   'logs/',
 ];
 

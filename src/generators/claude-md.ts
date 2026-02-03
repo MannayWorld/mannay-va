@@ -109,6 +109,29 @@ export function generateClaudeMd(preset: Preset, options: ScaffoldOptions, selec
   lines.push('- No magic numbers — use named constants');
   lines.push('');
 
+  // Skills (Framework-Agnostic Workflows)
+  lines.push('## Skills (Framework-Agnostic Workflows)');
+  lines.push('- `/spec` — Product specs via collaborative interview + web research + architect review');
+  lines.push('- `/task` — Break specs into parallelizable sessions/tasks');
+  lines.push('- `/next` — Pick and implement next task/session');
+  lines.push('- `/test` — Auto-detect tools, run tests, write tests');
+  lines.push('- `/review` — Multi-agent P0-P2 code review');
+  lines.push('- `/doc` — Per-file JSON documentation');
+  lines.push('- `/summary` — Synthesize docs into HTML narrative');
+  lines.push('- `/otto` — Full autonomous mode (spec→task→next→test→review→doc→summary)');
+  lines.push('- `/browser` — Playwright browser automation');
+  lines.push('- `/add-skill` — Add new skills dynamically');
+  lines.push('- `/compress-docs` — Compress docs into agent-optimized format');
+  lines.push('');
+
+  // Code Docs
+  lines.push('## Code Docs');
+  lines.push('Per-file documentation lives in `.claude/docs/files/` as JSON files.');
+  lines.push('Each file captures: intent, exports, gotchas, subtle_bugs, performance, security.');
+  lines.push('Run `/doc {file}` to document a file, or `/doc all` for the entire codebase.');
+  lines.push('Run `/summary` to generate an HTML narrative from all per-file docs.');
+  lines.push('');
+
   // Docs Index / AGENTS.md - dynamic from selectedDocs
   lines.push('## [Docs Index] (AGENTS.md Embedded)');
   lines.push('IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning.');

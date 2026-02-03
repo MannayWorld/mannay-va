@@ -137,10 +137,11 @@ describe('scaffold', () => {
     }
   });
 
-  it('should always include agent files', () => {
+  it('should always include agent files (phase agents + reviewers + skill agents)', () => {
     const result = scaffold(defaultOptions());
     const agentFiles = result.files.filter((f) => f.path.startsWith('.claude/agents/'));
-    expect(agentFiles).toHaveLength(7);
+    // 7 phase agents + 2 reviewers + 4 skill agents = 13
+    expect(agentFiles).toHaveLength(13);
   });
 
   it('should always include phase-context.json', () => {
@@ -224,5 +225,68 @@ describe('scaffold', () => {
     const result = scaffold(defaultOptions());
     const claudeMd = result.files.find((f) => f.path === 'CLAUDE.md');
     expect(claudeMd!.content).toContain('|root: ./.claude-docs');
+  });
+
+  it('should include skills section in CLAUDE.md', () => {
+    const result = scaffold(defaultOptions());
+    const claudeMd = result.files.find((f) => f.path === 'CLAUDE.md');
+    expect(claudeMd!.content).toContain('## Skills (Framework-Agnostic Workflows)');
+    expect(claudeMd!.content).toContain('/spec');
+    expect(claudeMd!.content).toContain('/task');
+    expect(claudeMd!.content).toContain('/otto');
+    expect(claudeMd!.content).toContain('/browser');
+    expect(claudeMd!.content).toContain('/add-skill');
+    expect(claudeMd!.content).toContain('/compress-docs');
+  });
+
+  it('should include code docs section in CLAUDE.md', () => {
+    const result = scaffold(defaultOptions());
+    const claudeMd = result.files.find((f) => f.path === 'CLAUDE.md');
+    expect(claudeMd!.content).toContain('## Code Docs');
+    expect(claudeMd!.content).toContain('.claude/docs/files/');
+  });
+
+  it('should include skill command files', () => {
+    const result = scaffold(defaultOptions());
+    const skillCommands = ['spec.md', 'task.md', 'test.md', 'doc.md', 'summary.md', 'otto.md', 'browser.md'];
+    for (const cmd of skillCommands) {
+      expect(result.files.some((f) => f.path === `.claude/commands/${cmd}`)).toBe(true);
+    }
+  });
+
+  it('should include meta command files', () => {
+    const result = scaffold(defaultOptions());
+    expect(result.files.some((f) => f.path === '.claude/commands/add-skill.md')).toBe(true);
+    expect(result.files.some((f) => f.path === '.claude/commands/compress-docs.md')).toBe(true);
+  });
+
+  it('should include skill agent files', () => {
+    const result = scaffold(defaultOptions());
+    const skillAgents = ['frontend-developer.md', 'backend-architect.md', 'file-documenter.md', 'test-writer.md'];
+    for (const agent of skillAgents) {
+      expect(result.files.some((f) => f.path === `.claude/agents/${agent}`)).toBe(true);
+    }
+  });
+
+  it('should include new gitkeep directories', () => {
+    const result = scaffold(defaultOptions());
+    expect(result.files.some((f) => f.path === '.claude/specs/.gitkeep')).toBe(true);
+    expect(result.files.some((f) => f.path === '.claude/docs/files/.gitkeep')).toBe(true);
+    expect(result.files.some((f) => f.path === '.claude/summaries/.gitkeep')).toBe(true);
+    expect(result.files.some((f) => f.path === '.claude/plans/.gitkeep')).toBe(true);
+  });
+
+  it('should include new gitignore patterns', () => {
+    const result = scaffold(defaultOptions());
+    const gitignore = result.files.find((f) => f.path === '.gitignore');
+    expect(gitignore!.content).toContain('.claude/plans/');
+    expect(gitignore!.content).toContain('.claude/summaries/*.html');
+    expect(gitignore!.content).toContain('.claude/otto/');
+  });
+
+  it('should not include story.md or phased-plan.md commands (replaced by /task)', () => {
+    const result = scaffold(defaultOptions());
+    expect(result.files.some((f) => f.path === '.claude/commands/story.md')).toBe(false);
+    expect(result.files.some((f) => f.path === '.claude/commands/phased-plan.md')).toBe(false);
   });
 });
